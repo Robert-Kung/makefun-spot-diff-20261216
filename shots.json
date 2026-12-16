@@ -1,0 +1,6 @@
+[
+  { "name": "1-cover-venice.jpg", "query": "?shot=cover" },
+  { "name": "2-orrery-sonar.jpg", "query": "?shot=orrery" },
+  { "name": "3-ukiyoe-loupe.jpg", "query": "?shot=ukiyoe" },
+  { "name": "4-cert-conservatory.jpg", "query": "?shot=cert" }
+]

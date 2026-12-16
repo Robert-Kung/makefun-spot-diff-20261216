@@ -1,0 +1,239 @@
+// Plate I — Venetian Canal Belltower: cobalt dusk, an ochre palazzo, a brick campanile, a stone
+// bridge and a gondola over a canal full of broken reflections.
+import { W, H, TAU, INK, rng, rect, ell, circ, poly, path, arch, shape, fill, ink, wash, paint, linear, glow, hatch, shade, sparkle } from './brush.js';
+
+export const caption = ['Pl. I — The Campanile at Dusk, Cannaregio', 'Archive Nº 1771-V'];
+export const diffs = [
+  { id: 'clock', x: 455, y: 128, r: 18, note: 'Clock hands shifted 35 min ahead' },
+  { id: 'reflection', x: 60, y: 322, r: 22, note: "Lantern's reflection missing from the canal" },
+  { id: 'chimney', x: 240, y: 90, r: 19, note: 'Extra funnel chimney on the palazzo roof' },
+  { id: 'pennant', x: 412, y: 318, r: 16, note: 'Gondola pennant dyed green, not red' },
+  { id: 'mullion', x: 120, y: 172, r: 18, note: 'Arched window lost its stone mullion' },
+  { id: 'pigeon', x: 446, y: 183, r: 15, note: 'A pigeon perches on the belltower ledge' },
+  { id: 'keystone', x: 548, y: 245, r: 15, note: 'Bridge keystone recut with a diamond boss' },
+  { id: 'oar', x: 337, y: 343, r: 30, note: "The gondolier's oar is missing" },
+  { id: 'moon', x: 99, y: 55, r: 20, note: 'Moon waxes to a crescent — wrong night' },
+];
+
+const OCHRE = '#d9a24a', BRICK = '#b4553d', STONE = '#d4c4a2', WATER = 268;
+
+export function draw(c, on) {
+  sky(c, on);
+  farShore(c);
+  palazzo(c, on);
+  tower(c, on);
+  bridge(c, on);
+  canal(c, on);
+  gondola(c, on);
+}
+
+function sky(c, on) {
+  fill(c, rect(0, 0, W, WATER), linear(c, 0, 0, 0, WATER, ['#17337e', '#2f53a0', '#6d86bb', '#d9bf8f']));
+  for (const [x, y, w] of [[70, 118, 150], [300, 84, 190], [500, 140, 130], [210, 176, 170], [420, 200, 120]]) {
+    wash(c, ell(x, y, w / 2, 5), '#f6e3bd', 0.2);
+    ink(c, path(x - w * 0.4, y + 3, x + w * 0.35, y + 3), 0.5, '#f6e3bd', 0.35);
+  }
+  const r = rng(31);
+  for (let i = 0; i < 16; i++) sparkle(c, 150 + r() * 430, 16 + r() * 80, 1.2 + r() * 1.6, '#f7ecc8', 0.85);
+  glow(c, 96, 58, 48, '#fff2cc', 0.35);
+  c.save();
+  if (on('moon')) { c.beginPath(); c.rect(0, 0, W, H); c.arc(105, 52, 15, 0, TAU); c.clip('evenodd'); }
+  fill(c, circ(96, 58, 17), '#f7edd3');
+  for (const [x, y, s] of [[91, 53, 4], [101, 63, 3], [94, 66, 2]]) fill(c, circ(x, y, s), '#d8c9a2', 0.7);
+  ink(c, circ(96, 58, 17), 0.7, INK, 0.6);
+  c.restore();
+}
+
+function farShore(c) {
+  const far = '#7e8db6';
+  wash(c, poly(0, 270, 0, 252, 60, 246, 140, 248, 230, 240, 300, 246, 420, 244, 600, 250, 600, 270), far, 0.6);
+  paint(c, arch(302, 196, 56, 52), '#8a99bf', 0.9, 0.6);
+  hatch(c, arch(302, 196, 56, 52), 0.3, 3, 0.25);
+  paint(c, rect(326, 184, 8, 14), '#8a99bf', 0.9, 0.6);
+  ink(c, path(330, 176, 330, 184, 327, 179, 333, 179), 0.6);
+  paint(c, rect(378, 210, 9, 38), '#8a99bf', 0.9, 0.6);
+  paint(c, poly(376, 210, 382.5, 196, 389, 210), '#8a99bf', 0.9, 0.6);
+  for (let x = 240; x < 420; x += 22) paint(c, rect(x, 236 + (x % 3) * 3, 18, 14), '#97a3c2', 0.8, 0.4);
+}
+
+function chimney(c, x) {
+  paint(c, rect(x - 4, 86, 8, 20), '#a8493a', 0.9, 0.9);
+  paint(c, poly(x - 10, 74, x + 10, 74, x + 5, 87, x - 5, 87), '#c66d4e', 0.9, 0.9);
+  hatch(c, poly(x - 10, 74, x + 10, 74, x + 5, 87, x - 5, 87), 1.2, 2.5, 0.35);
+  ink(c, path(x - 11, 74, x + 11, 74), 1.6);
+}
+
+function palazzo(c, on) {
+  const body = rect(14, 128, 272, 142);
+  paint(c, body, OCHRE, 0.85, 1.1);
+  hatch(c, body, 0.9, 5, 0.12);
+  hatch(c, rect(14, 238, 272, 32), 0, 3, 0.22);
+  wash(c, rect(250, 128, 36, 142), '#8a5a2a', 0.25);
+  paint(c, poly(8, 122, 34, 104, 266, 104, 292, 122), '#b4553b', 0.85, 1);
+  hatch(c, poly(8, 122, 34, 104, 266, 104, 292, 122), -0.15, 3, 0.3);
+  chimney(c, 70); chimney(c, 176);
+  if (on('chimney')) chimney(c, 240);
+  paint(c, rect(10, 122, 280, 8), '#e9c98e', 0.95, 1);
+  for (let x = 14; x < 288; x += 6) ink(c, path(x, 130, x, 133), 0.7);
+  // piano nobile: arched windows, two lit from within
+  for (const x of [30, 66, 160, 196, 232]) {
+    paint(c, arch(x, 148, 18, 38), '#3a2a26', 0.9, 1);
+    if (x === 66 || x === 196) wash(c, arch(x + 3, 154, 12, 30), '#f2b85c', 0.55);
+    paint(c, rect(x - 3, 186, 24, 3), '#efd7a8', 1, 0.7);
+  }
+  paint(c, arch(102, 144, 36, 46), '#3a2a26', 0.9, 1.1);
+  wash(c, arch(105, 150, 30, 38), '#f2b85c', 0.3);
+  if (!on('mullion')) {
+    paint(c, rect(118.5, 158, 3, 32), '#efd7a8', 1, 0.7);
+    ink(c, shape((k) => { k.moveTo(104, 164); k.arc(111, 164, 7, Math.PI, 0); k.moveTo(122, 164); k.arc(129, 164, 7, Math.PI, 0); }), 1.1, '#efd7a8');
+    ink(c, path(118.5, 158, 121.5, 158), 0.8);
+  }
+  paint(c, rect(96, 190, 48, 5), '#efd7a8', 1, 0.8);
+  for (let x = 99; x < 143; x += 4) ink(c, path(x, 195, x, 203), 0.8);
+  ink(c, path(96, 203, 144, 203), 1);
+  // water storey: grilled windows and the water gate
+  for (const x of [34, 74, 170, 208, 246]) {
+    paint(c, rect(x, 210, 14, 22), '#3a2a26', 0.9, 0.9);
+    ink(c, path(x + 4.7, 210, x + 4.7, 232, x + 9.3, 232, x + 9.3, 210), 0.5, '#c9b38a');
+  }
+  paint(c, arch(102, 220, 36, 50), '#22252c', 0.95, 1.2);
+  for (let a = 0; a <= 8; a++) {
+    const t = Math.PI + (a / 8) * Math.PI;
+    ink(c, path(120 + Math.cos(t) * 18, 238 + Math.sin(t) * 18, 120 + Math.cos(t) * 24, 238 + Math.sin(t) * 24), 0.8);
+  }
+  // wall lantern on its iron bracket
+  ink(c, shape((k) => { k.moveTo(52, 200); k.quadraticCurveTo(60, 196, 60, 206); }), 1.2);
+  glow(c, 60, 214, 26, '#ffd27a', 0.55);
+  paint(c, poly(56, 207, 64, 207, 66, 214, 63, 222, 57, 222, 54, 214), '#f7cd6c', 1, 0.9);
+  // mooring poles
+  for (const x of [168, 186]) {
+    paint(c, rect(x, 232, 6, 88), '#efe8d8', 1, 0.8);
+    c.save(); c.beginPath(); c.rect(x, 232, 6, 88); c.clip();
+    for (let y = 232; y < 330; y += 9) fill(c, poly(x, y, x + 6, y - 4, x + 6, y + 0, x, y + 4), '#2d4c98', 0.9);
+    c.restore();
+    paint(c, ell(x + 3, 231, 4, 3), '#2d4c98', 1, 0.7);
+  }
+}
+
+function tower(c, on) {
+  const shaft = rect(430, 96, 50, 174);
+  paint(c, shaft, BRICK, 0.88, 1.1);
+  hatch(c, shaft, 0, 4, 0.22);
+  wash(c, rect(468, 96, 12, 174), '#5a2418', 0.35);
+  for (const x of [430, 474]) ink(c, path(x + 3, 100, x + 3, 268), 0.6, '#f0d6b8', 0.6);
+  paint(c, rect(426, 94, 58, 6), STONE, 1, 0.9);
+  paint(c, rect(426, 190, 58, 5), STONE, 1, 0.9);
+  // clock
+  fill(c, circ(455, 128, 15), '#f4e8c8');
+  ink(c, circ(455, 128, 15), 1.4);
+  ink(c, circ(455, 128, 12.5), 0.5);
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * TAU;
+    ink(c, path(455 + Math.sin(a) * 10.5, 128 - Math.cos(a) * 10.5, 455 + Math.sin(a) * 12.5, 128 - Math.cos(a) * 12.5), i % 3 ? 0.6 : 1.2);
+  }
+  const minutes = on('clock') ? 35 : 0;
+  const hand = (a, len, w) => ink(c, path(455, 128, 455 + Math.sin(a) * len, 128 - Math.cos(a) * len), w);
+  hand(((10 + minutes / 60) / 12) * TAU, 7, 2.1);
+  hand((minutes / 60) * TAU, 11, 1.3);
+  fill(c, circ(455, 128, 1.6), INK);
+  // belfry and spire
+  paint(c, rect(432, 52, 46, 42), '#dccaa6', 0.95, 1);
+  for (const x of [436, 450, 464]) paint(c, arch(x, 58, 10, 30), '#2c2433', 0.95, 0.8);
+  paint(c, shape((k) => { k.moveTo(451, 80); k.quadraticCurveTo(455, 68, 459, 80); k.closePath(); }), '#c99a3a', 1, 0.6);
+  paint(c, rect(426, 46, 58, 7), STONE, 1, 1);
+  paint(c, poly(428, 46, 455, 18, 482, 46), '#6f9c87', 0.9, 1);
+  hatch(c, poly(455, 18, 482, 46, 455, 46), 0.4, 2.5, 0.35);
+  ink(c, path(455, 18, 455, 12), 1);
+  paint(c, circ(455, 16, 2.2), '#e8c35a', 1, 0.5);
+  if (on('pigeon')) {
+    paint(c, poly(441, 185, 433, 188, 440, 189), '#6d6f7a', 1, 0.6);
+    paint(c, ell(446, 185, 7, 4.5, -0.15), '#9a9ca6', 1, 0.8);
+    wash(c, ell(450, 182, 3, 3), '#5d8a72', 0.7);
+    paint(c, circ(452, 179, 3.2), '#9a9ca6', 1, 0.7);
+    fill(c, poly(455, 178.5, 458, 179.5, 455, 180.5), '#e0a050');
+    fill(c, circ(452.6, 178.4, 0.7), INK);
+    ink(c, path(444, 189, 444, 190.5, 447, 189, 447, 190.5), 0.6);
+  }
+}
+
+function bridge(c, on) {
+  const body = poly(496, 272, 502, 240, 548, 228, 600, 234, 600, 272);
+  paint(c, body, STONE, 0.95, 1.1);
+  hatch(c, body, 0.7, 4, 0.18);
+  const opening = shape((k) => { k.moveTo(508, 272); k.ellipse(548, 272, 40, 24, 0, Math.PI, TAU); k.closePath(); });
+  paint(c, opening, '#1b3c46', 0.95, 1.1);
+  for (let i = 1; i < 12; i++) {
+    const t = Math.PI + (i / 12) * Math.PI;
+    ink(c, path(548 + Math.cos(t) * 40, 272 + Math.sin(t) * 24, 548 + Math.cos(t) * 47, 272 + Math.sin(t) * 31), 0.7);
+  }
+  if (on('keystone')) {
+    paint(c, poly(540, 236, 556, 236, 553, 252, 543, 252), '#e6d8b8', 1, 1);
+    paint(c, poly(548, 238.5, 552, 244, 548, 249.5, 544, 244), '#a14a33', 1, 0.6);
+  } else {
+    paint(c, poly(543, 240, 553, 240, 551, 251, 545, 251), '#e6d8b8', 1, 1);
+  }
+  ink(c, shape((k) => { k.moveTo(500, 233); k.quadraticCurveTo(548, 216, 600, 226); }), 1.2);
+  for (let x = 504; x < 600; x += 7) {
+    const y = 233 - ((x - 500) / 100) * 7 + Math.sin(((x - 500) / 100) * Math.PI) * -4;
+    ink(c, path(x, y + 1, x, y + 9), 0.9);
+  }
+}
+
+function canal(c, on) {
+  fill(c, rect(0, WATER, W, H - WATER), linear(c, 0, WATER, 0, H, ['#3d7d84', '#1f5661', '#113642']));
+  wash(c, rect(14, WATER + 2, 272, 64), OCHRE, 0.22);
+  wash(c, rect(430, WATER + 2, 50, 90), BRICK, 0.2);
+  for (const x of [168, 186]) wash(c, rect(x, 320, 6, 40), '#2d4c98', 0.3);
+  ink(c, shape((k) => k.ellipse(548, 272, 40, 24, 0, 0, Math.PI)), 1, '#d4c4a2', 0.35);
+  const r = rng(907);
+  c.beginPath();
+  for (let i = 0; i < 160; i++) {
+    const y = WATER + 4 + r() ** 1.2 * 134, x = r() * W, l = 6 + r() * 24;
+    c.moveTo(x, y); c.lineTo(x + l, y);
+  }
+  c.globalAlpha = 0.28; c.strokeStyle = '#eaf2ec'; c.lineWidth = 0.8; c.stroke();
+  const d = rng(908);
+  c.beginPath();
+  for (let i = 0; i < 110; i++) {
+    const y = WATER + 6 + d() * 130, x = d() * W, l = 8 + d() * 26;
+    c.moveTo(x, y); c.lineTo(x + l, y);
+  }
+  c.globalAlpha = 0.35; c.strokeStyle = '#0c2a33'; c.stroke(); c.globalAlpha = 1;
+  if (!on('reflection')) {
+    glow(c, 60, 324, 24, '#ffd27a', 0.35);
+    for (let i = 0; i < 7; i++) {
+      const y = 302 + i * 6.5, w = 11 - i * 1.2;
+      ink(c, path(60 - w / 2 + (i % 2) * 2, y, 60 + w / 2 + (i % 2) * 2, y), 2, '#ffd98a', 0.9 - i * 0.08);
+    }
+  }
+}
+
+function gondola(c, on) {
+  fill(c, ell(380, 366, 92, 7), '#08171d', 0.45);
+  const hull = shape((k) => {
+    k.moveTo(284, 330); k.quadraticCurveTo(300, 346, 380, 348); k.quadraticCurveTo(450, 348, 474, 330);
+    k.quadraticCurveTo(452, 364, 380, 364); k.quadraticCurveTo(306, 362, 284, 330); k.closePath();
+  });
+  paint(c, hull, '#191514', 1, 1);
+  ink(c, shape((k) => { k.moveTo(290, 338); k.quadraticCurveTo(380, 352, 468, 336); }), 1, '#7d6a58', 0.8);
+  // ferro at the bow
+  paint(c, poly(468, 334, 474, 312, 480, 312, 478, 318, 475, 318, 476, 322, 473, 322, 474, 326, 471, 334), '#dcd6c8', 1, 0.8);
+  paint(c, rect(366, 340, 30, 6), '#8b2a2a', 1, 0.7);
+  paint(c, ell(334, 339, 3, 5), '#6b4a2a', 1, 0.7);
+  // gondolier
+  ink(c, path(302, 340, 305, 324, 309, 340), 2.2, '#1f1f28');
+  paint(c, rect(299, 304, 13, 20), '#f2eee4', 1, 0.8);
+  for (let y = 307; y < 324; y += 4) ink(c, path(299, y, 312, y), 1.2, '#2a3c80');
+  paint(c, circ(305.5, 298, 5), '#e2b58c', 1, 0.7);
+  paint(c, ell(305.5, 293, 9, 2.4), '#ead08a', 1, 0.7);
+  paint(c, rect(301.5, 288, 8, 5), '#ead08a', 1, 0.7);
+  ink(c, path(301.5, 291.5, 309.5, 291.5), 1.1, '#c0392b');
+  ink(c, path(310, 309, 318, 313, 322, 316), 2, '#e2b58c');
+  if (!on('oar')) {
+    ink(c, path(318, 309, 347, 366), 2.4, '#7a5532');
+    paint(c, poly(342, 360, 351, 357, 357, 378, 348, 380), '#8b6238', 1, 0.8);
+  }
+  ink(c, path(404, 346, 404, 311), 1.2);
+  paint(c, poly(404, 311, 425, 317, 404, 323), on('pennant') ? '#3d8a4e' : '#c43a2c', 1, 0.8);
+  shade(c, shape((k) => { k.moveTo(300, 350); k.quadraticCurveTo(380, 366, 460, 346); k.lineTo(460, 358); k.quadraticCurveTo(380, 368, 300, 356); k.closePath(); }), 0.2, 3);
+}
