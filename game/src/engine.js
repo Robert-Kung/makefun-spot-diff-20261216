@@ -1,16 +1,390 @@
-import {CASES,MODES,dailySubset} from './cases.js';
-import {FORGERS,analyzeSuspectTells} from './forgers.js';
-import {printPlate,PLATE_W,PLATE_H} from './plates/index.js';
-import {stamp,sonar} from './stamp.js';
-import {drawLoupe} from './loupe.js';
-import {sound,setMuted} from './audio.js';
-import {initUI,updateUI,toast,showCertificate,showWall} from './ui.js';
-export function startGame(){const ui=initUI(),el=id=>document.getElementById(id),left=el('left').getContext('2d'),right=el('right').getContext('2d'),ol=el('ol').getContext('2d'),or=el('or').getContext('2d');let mode='CURATOR',ci=0,found=new Set(),seals=5,streak=1,seconds=180,active=true,loupe=true,spectrum='DAY',sonarOn=false,sonarQ=0,sonarAt=0,blinks=2,blinkUntil=0,ret={x:300,y:200},lastNote='The forgery awaits discovery.',completed=new Set(),stars=new Map(),accused=null;const shot=new URLSearchParams(location.search).get('shot');if(shot){ci={cover:0,orrery:7,ukiyoe:15,cert:22}[shot]??0;mode=shot==='ukiyoe'?'FORENSIC':'CURATOR'}
-function diffs(){return mode==='DAILY SEED'?dailySubset(CASES[ci],20261216):CASES[ci].diffs}function update(){const c=CASES[ci];updateUI({ci,case:c,mode,found:found.size,total:diffs().length,streak,seals,maxSeals:MODES[mode].seals,time:seconds,max:mode==='CURATOR'?c.time:MODES[mode].time,note:lastNote,muted:ui.muted,completed,leads:analyzeSuspectTells([...found].map(id=>c.diffs.find(d=>d.id===id)).filter(Boolean)),spectrum,blinks});el('modeBtn').textContent=mode+' ▾';el('modeBtn').classList.toggle('forensic',mode==='FORENSIC');el('folio').classList.toggle('urgent',seconds<25);el('candleFill').style.height=(seconds/(mode==='CURATOR'?c.time:MODES[mode].time)*100)+'%';el('candle').classList.toggle('low',seconds<25);document.querySelectorAll('[data-spectrum]').forEach(b=>b.classList.toggle('selected',b.dataset.spectrum===spectrum));}
-function overlays(){for(const c of[ol,or]){c.canvas.width=PLATE_W*2;c.canvas.height=PLATE_H*2;c.clearRect(0,0,c.canvas.width,c.canvas.height);let n=1;for(const d of CASES[ci].diffs)if(found.has(d.id))stamp(c,d,n++,2);if(sonarOn)sonar(c,PLATE_W*2,PLATE_H*2,sonarQ,(performance.now()-sonarAt)/1500)}if(loupe){const c=CASES[ci],lens=diffs().find(d=>!found.has(d.id)&&Math.hypot(d.x-ret.x,d.y-ret.y)<65),fluor=spectrum==='UV'&&!!lens&&lens.spectrum==='uv';drawLoupe(ol,left.canvas,ret.x*2,ret.y*2,spectrum,false);drawLoupe(or,right.canvas,ret.x*2,ret.y*2,spectrum,fluor)}if(performance.now()<blinkUntil){or.save();or.globalAlpha=.5;or.drawImage(right.canvas,0,0);or.globalAlpha=1;or.strokeStyle='#566be8';or.lineWidth=9;or.strokeRect(5,5,or.canvas.width-10,or.canvas.height-10);or.restore();el('blinkFlash').classList.add('show')}else el('blinkFlash').classList.remove('show')}
-function setup(){found.clear();streak=1;active=true;seconds=mode==='CURATOR'?CASES[ci].time:MODES[mode].time;seals=mode==='CURATOR'?CASES[ci].seals:MODES[mode].seals;blinks=2;const c=CASES[ci],set=new Set(diffs().map(d=>d.id)),a=printPlate(c.plateIndex,new Set(),2,c.wingData),b=printPlate(c.plateIndex,set,2,c.wingData);for(const[ctx,canvas]of[[left,a],[right,b]]){ctx.canvas.width=canvas.width;ctx.canvas.height=canvas.height;ctx.drawImage(canvas,0,0)}lastNote='The forgery awaits discovery.';if(shot==='cover'){[0,1,2].forEach(i=>found.add(c.diffs[i].id));const target=diffs().find(d=>!found.has(d.id)&&d.spectrum==='uv');seconds=88;streak=3;lastNote='#3 — '+c.diffs[2].note;ret=target?{x:target.x,y:target.y}:{x:60,y:322};spectrum='UV'}if(shot==='orrery'){[0,1,2,3].forEach(i=>found.add(c.diffs[i].id));seconds=18;streak=4;lastNote='#4 — '+c.diffs[3].note;sonarQ=3;sonarOn=true;sonarAt=performance.now();const target=diffs().find(d=>!found.has(d.id)&&d.spectrum==='raking');ret=target?{x:target.x,y:target.y}:{x:456,y:257};spectrum='RAKE'}if(shot==='ukiyoe'){[0,1,2].forEach(i=>found.add(c.diffs[i].id));seconds=52;streak=3;lastNote='#4 — '+c.diffs[3].note;const target=diffs().find(d=>!found.has(d.id)&&d.spectrum==='uv');ret=target?{x:target.x,y:target.y}:{x:470,y:352};spectrum='UV'}if(shot==='cert'){found=new Set(c.diffs.map(d=>d.id));seconds=68;streak=4;accused='botanist';lastNote='#12 — '+c.diffs[11].note}overlays();update();if(shot==='cert')finish(true)}
-function hit(x,y){if(!active)return;const d=diffs().find(q=>!found.has(q.id)&&Math.hypot(x-q.x,y-q.y)<=q.r*MODES[mode].radius);if(d){found.add(d.id);streak=Math.min(4,streak+1);lastNote='#'+found.size+' — '+d.note;toast(lastNote);sound('hit',streak);if(found.size===diffs().length)finish(true)}else{streak=1;seals--;sound('miss');if(seals<=0)finish(false)}overlays();update()}
-function finish(ok){active=false;if(ok){completed.add(ci);stars.set(ci,Math.min(3,Math.ceil((seconds/CASES[ci].time)*3)));sound('win')}showCertificate(CASES[ci],ok,found,diffs(),seconds,()=>{ci=(ci+1)%CASES.length;el('cert').classList.add('hidden');setup()},completed,stars,accused,FORGERS,culprit=>{accused=culprit;updateUI({ci,case:CASES[ci],mode,found:found.size,total:diffs().length,streak,seals,maxSeals:MODES[mode].seals,time:seconds,max:CASES[ci].time,note:lastNote,muted:ui.muted,completed,leads:analyzeSuspectTells([...found].map(id=>CASES[ci].diffs.find(d=>d.id===id)).filter(Boolean)),spectrum,blinks});showCertificate(CASES[ci],ok,found,diffs(),seconds,()=>{},completed,stars,accused,FORGERS,()=>{})})}
-function point(e,c){const b=c.getBoundingClientRect();ret={x:(e.clientX-b.left)/b.width*PLATE_W,y:(e.clientY-b.top)/b.height*PLATE_H};overlays()}for(const c of[el('left'),el('right')]){c.onclick=e=>{point(e,c);hit(ret.x,ret.y)};c.onmousemove=e=>point(e,c)}function ping(){const d=diffs().find(q=>!found.has(q.id));if(!d)return;sonarQ=(d.x>300?1:0)+(d.y>200?2:0);sonarOn=true;sonarAt=performance.now();sound('sonar');overlays();if(shot!=='orrery')setTimeout(()=>{sonarOn=false;overlays()},1500)}function blink(){if(!blinks||!active)return;blinks--;blinkUntil=performance.now()+900;overlays();setTimeout(overlays,920);update()}
-window.onkeydown=e=>{let k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(k==='h')ping();else if(k==='b')blink();else if(['1','2','3'].includes(k)){spectrum=['DAY','UV','RAKE'][Number(k)-1];overlays();update()}else if(k==='l'){loupe=!loupe;overlays()}else if(k==='m'){ui.muted=!ui.muted;setMuted(ui.muted);update()}else if(k==='r')setup();else if(k===' '||k==='enter')hit(ret.x,ret.y);else if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){ret.x=Math.max(0,Math.min(600,ret.x+(['a','arrowleft'].includes(k)?-10:['d','arrowright'].includes(k)?10:0)));ret.y=Math.max(0,Math.min(400,ret.y+(['w','arrowup'].includes(k)?-10:['s','arrowdown'].includes(k)?10:0)));overlays()}};
-el('wallBtn').onclick=el('caseBtn').onclick=()=>showWall(CASES,completed,stars,n=>{ci=n;setup()});el('modeBtn').onclick=()=>{const keys=Object.keys(MODES);mode=keys[(keys.indexOf(mode)+1)%keys.length];setup()};el('sonarBtn').onclick=ping;el('blinkBtn').onclick=blink;el('loupeBtn').onclick=()=>{loupe=!loupe;overlays()};document.querySelectorAll('[data-spectrum]').forEach(b=>b.onclick=()=>{spectrum=b.dataset.spectrum;overlays();update()});el('restartBtn').onclick=setup;el('muteBtn').onclick=()=>{ui.muted=!ui.muted;setMuted(ui.muted);update()};setInterval(()=>{if(active&&!shot){seconds=Math.max(0,seconds-1);update();if(!seconds)finish(false)}},1000);setInterval(()=>{if(sonarOn)overlays()},45);setup();return{setup}}
+// The inspection engine: one folio at a time — load the plates, test every click against the
+// forged details, run the clock, the sonar, the blink comparator and the loupe, and close the
+// case with a Forgery Warrant. Drawing lives in stamp.js / loupe.js, the paper UI in ui.js.
+import { CASES, MODES, activeDifferences, modeAllowance } from './cases.js';
+import { FORGERS, analyzeSuspectTells, unmaskMasterForger } from './forgers.js';
+import { printPlate, PLATE_W, PLATE_H } from './plates/index.js';
+import { drawVermilionStamp, drawMissStrike, drawQuadrantSonar } from './stamp.js';
+import { drawSyncedBrassLoupe, drawBlinkComparator } from './loupe.js';
+import {
+  playStampChime, playSonarPing, playWatchTick, playMissThud, playCaseSolvedFanfare, setSoundMuted,
+} from './audio.js';
+import {
+  renderDossierHud, showEvidenceToast, flashBlinkBanner, renderFourWingAtlas,
+  renderForgeryCertificate, hideForgeryCertificate,
+} from './ui.js';
+import { SHOWCASE_SHOTS, readShowcaseShot, applyShowcaseShot } from './shots.js';
+
+const SCALE = 2;
+const STREAK_MAX = 4;
+const URGENT_SECONDS = 25;
+const SONAR_MS = 1500;
+const BLINK_MS = 900;
+const STAMP_MS = 260;
+const MISS_MS = 650;
+const MODE_ORDER = Object.keys(MODES);
+const FIRST_NOTE = 'The forgery awaits discovery.';
+
+const state = {
+  shot: null,
+  mode: 'CURATOR',
+  caseIndex: 0,
+  found: new Set(),
+  stampedAt: new Map(),
+  misses: 0,
+  seals: 5,
+  streak: 1,
+  seconds: 180,
+  active: true,
+  loupeOn: true,
+  spectrum: 'DAY',
+  sonar: null,
+  sonarCharges: 2,
+  blinks: 2,
+  blinkStartedAt: -Infinity,
+  missStrike: null,
+  reticle: { x: 300, y: 200 },
+  note: FIRST_NOTE,
+  completed: new Set(),
+  stars: new Map(),
+  verdict: null,
+  muted: false,
+};
+
+const view = {};
+let animationPending = false;
+
+const currentCase = () => CASES[state.caseIndex];
+const differencesInPlay = () => activeDifferences(currentCase(), state.mode);
+
+export function startDossierGame() {
+  for (const [key, id] of [['archive', 'archiveCanvas'], ['exhibit', 'exhibitCanvas'],
+    ['archiveInk', 'archiveOverlay'], ['exhibitInk', 'exhibitOverlay']]) {
+    view[key] = document.getElementById(id).getContext('2d');
+  }
+  state.shot = readShowcaseShot();
+  if (state.shot) {
+    state.caseIndex = SHOWCASE_SHOTS[state.shot].folio;
+    state.mode = SHOWCASE_SHOTS[state.shot].mode;
+  }
+  bindPointerInspection();
+  bindKeyboardShortcuts();
+  bindToolButtons();
+  setInterval(tickInspectionClock, 1000);
+  loadFolioCase(state.caseIndex);
+}
+
+/** Print both plates for a folio and reset the hunt. */
+export function loadFolioCase(index) {
+  state.caseIndex = index;
+  const gameCase = currentCase();
+  const allowance = modeAllowance(gameCase, state.mode);
+  Object.assign(state, {
+    found: new Set(), stampedAt: new Map(), misses: 0, streak: 1, active: true, verdict: null,
+    seconds: allowance.time, seals: allowance.seals, sonar: null, sonarCharges: 2, blinks: 2,
+    missStrike: null, note: FIRST_NOTE,
+  });
+  const forged = new Set(differencesInPlay().map((d) => d.id));
+  paintPlate(view.archive, printPlate(gameCase.plateIndex, new Set(), SCALE, gameCase.wingData));
+  paintPlate(view.exhibit, printPlate(gameCase.plateIndex, forged, SCALE, gameCase.wingData));
+  for (const ink of [view.archiveInk, view.exhibitInk]) {
+    ink.canvas.width = PLATE_W * SCALE;
+    ink.canvas.height = PLATE_H * SCALE;
+  }
+  hideForgeryCertificate();
+  if (state.shot) {
+    const shot = applyShowcaseShot(state.shot, state, gameCase);
+    if (shot.found === 'all') closeFolio(true, shot.accuse);
+  }
+  redrawEvidenceOverlays();
+  refreshHud();
+}
+
+function paintPlate(ctx, printed) {
+  ctx.canvas.width = printed.width;
+  ctx.canvas.height = printed.height;
+  ctx.drawImage(printed, 0, 0);
+}
+
+/** Test a click (plate coordinates) against every unfound forged detail. */
+export function inspectCoordinate(x, y) {
+  if (!state.active) return;
+  const leniency = MODES[state.mode].radius;
+  const diff = differencesInPlay().find((d) => !state.found.has(d.id) && Math.hypot(x - d.x, y - d.y) <= d.r * leniency);
+  if (diff) {
+    state.found.add(diff.id);
+    state.stampedAt.set(diff.id, performance.now());
+    if (state.streak === STREAK_MAX - 1) state.sonarCharges++;
+    state.streak = Math.min(STREAK_MAX, state.streak + 1);
+    state.note = `#${state.found.size} — ${diff.note}`;
+    showEvidenceToast(state.note);
+    playStampChime(state.streak);
+    if (state.found.size === differencesInPlay().length) closeFolio(true);
+  } else {
+    state.streak = 1;
+    state.seals--;
+    state.misses++;
+    state.missStrike = { x: x * SCALE, y: y * SCALE, at: performance.now() };
+    playMissThud();
+    if (state.seals <= 0) closeFolio(false);
+  }
+  requestOverlayAnimation();
+  refreshHud();
+}
+
+/** Sonar: light the quadrant that still hides an unfound detail. Costs one charge. */
+export function triggerQuadrantSonar() {
+  const target = differencesInPlay().find((d) => !state.found.has(d.id));
+  if (!target || !state.active || state.sonarCharges <= 0) return;
+  state.sonarCharges--;
+  const quadrant = (target.x > PLATE_W / 2 ? 1 : 0) + (target.y > PLATE_H / 2 ? 2 : 0);
+  state.sonar = { quadrant, startedAt: performance.now(), until: performance.now() + SONAR_MS };
+  playSonarPing();
+  requestOverlayAnimation();
+  refreshHud();
+}
+
+/** Blink: flicker the ARCHIVE over the EXHIBIT for a moment. Two per folio. */
+export function triggerBlinkComparator() {
+  if (!state.blinks || !state.active) return;
+  state.blinks--;
+  state.blinkStartedAt = performance.now();
+  requestOverlayAnimation();
+  refreshHud();
+}
+
+export function setLightSpectrum(spectrum) {
+  state.spectrum = spectrum;
+  redrawEvidenceOverlays();
+  refreshHud();
+}
+
+export function toggleBrassLoupe() {
+  state.loupeOn = !state.loupeOn;
+  redrawEvidenceOverlays();
+  refreshHud();
+}
+
+export function cycleInspectionMode() {
+  state.mode = MODE_ORDER[(MODE_ORDER.indexOf(state.mode) + 1) % MODE_ORDER.length];
+  restartFolio();
+}
+
+function restartFolio() {
+  state.shot = null;
+  loadFolioCase(state.caseIndex);
+}
+
+function toggleSound() {
+  state.muted = !state.muted;
+  setSoundMuted(state.muted);
+  refreshHud();
+}
+
+/** Name a forger on the warrant; the verdict and culprit bonus update in place. */
+export function accuseSuspect(forgerId) {
+  state.verdict = unmaskMasterForger(currentCase(), forgerId);
+  showWarrant(state.found.size === differencesInPlay().length);
+}
+
+function closeFolio(success, accusedId = null) {
+  state.active = false;
+  if (success) {
+    const share = state.seconds / modeAllowance(currentCase(), state.mode).time;
+    state.completed.add(state.caseIndex);
+    state.stars.set(state.caseIndex, share >= 0.5 ? 3 : share >= 0.2 ? 2 : 1);
+    playCaseSolvedFanfare();
+  }
+  if (accusedId) state.verdict = unmaskMasterForger(currentCase(), accusedId);
+  showWarrant(success);
+}
+
+function showWarrant(success) {
+  const found = state.found.size;
+  renderForgeryCertificate({
+    gameCase: currentCase(),
+    success,
+    found: state.found,
+    diffs: differencesInPlay(),
+    forgers: FORGERS,
+    verdict: state.verdict,
+    stars: state.stars.get(state.caseIndex) || 0,
+    accuracy: Math.round((100 * found) / Math.max(1, found + state.misses)),
+    timeBonus: state.seconds * 25,
+    completed: state.completed,
+    onAccuse: accuseSuspect,
+    onNext: () => {
+      state.shot = null;
+      loadFolioCase((state.caseIndex + 1) % CASES.length);
+    },
+  });
+}
+
+function tickInspectionClock() {
+  const atlasOpen = !document.getElementById('atlasModal').classList.contains('hidden');
+  if (!state.active || state.shot || atlasOpen) return;
+  state.seconds = Math.max(0, state.seconds - 1);
+  if (state.seconds > 0 && state.seconds < URGENT_SECONDS) playWatchTick();
+  refreshHud();
+  if (state.seconds === 0) closeFolio(false);
+}
+
+function refreshHud() {
+  const gameCase = currentCase();
+  const allowance = modeAllowance(gameCase, state.mode);
+  const diffs = differencesInPlay();
+  const foundDiffs = diffs.filter((d) => state.found.has(d.id));
+  renderDossierHud({
+    gameCase,
+    mode: state.mode,
+    remaining: diffs.length - foundDiffs.length,
+    total: diffs.length,
+    streak: state.streak,
+    seals: state.seals,
+    maxSeals: allowance.seals,
+    seconds: state.seconds,
+    maxSeconds: allowance.time,
+    active: state.active,
+    note: state.note,
+    muted: state.muted,
+    leads: analyzeSuspectTells(foundDiffs),
+    spectrum: state.spectrum,
+    blinks: state.blinks,
+    sonarCharges: state.sonarCharges,
+    loupeOn: state.loupeOn,
+  });
+}
+
+/** Repaint both ink overlays: blink, stamps, miss strike, sonar, then the loupe on top. */
+function redrawEvidenceOverlays(now = performance.now()) {
+  const { archiveInk, exhibitInk } = view;
+  const diffs = differencesInPlay();
+  const width = PLATE_W * SCALE;
+  const height = PLATE_H * SCALE;
+  for (const ink of [archiveInk, exhibitInk]) ink.clearRect(0, 0, width, height);
+
+  const blinking = now - state.blinkStartedAt < BLINK_MS;
+  flashBlinkBanner(blinking);
+  if (blinking) drawBlinkComparator(exhibitInk, view.archive.canvas, now - state.blinkStartedAt);
+
+  for (const ink of [archiveInk, exhibitInk]) {
+    let number = 1;
+    for (const d of diffs) {
+      if (!state.found.has(d.id)) continue;
+      const pop = Math.min(1, (now - (state.stampedAt.get(d.id) ?? -Infinity)) / STAMP_MS);
+      drawVermilionStamp(ink, d, number++, SCALE, pop);
+    }
+    if (state.missStrike) {
+      drawMissStrike(ink, state.missStrike.x, state.missStrike.y, (now - state.missStrike.at) / MISS_MS);
+    }
+    if (state.sonar && now < state.sonar.until) {
+      const phase = state.sonar.frozenPhase ?? (now - state.sonar.startedAt) / SONAR_MS;
+      drawQuadrantSonar(ink, width, height, state.sonar.quadrant, phase);
+    }
+  }
+
+  if (state.loupeOn && state.active) {
+    const x = state.reticle.x * SCALE;
+    const y = state.reticle.y * SCALE;
+    const glowing = diffs
+      .filter((d) => d.spectrum === 'uv' && !state.found.has(d.id))
+      .map((d) => ({ x: d.x * SCALE, y: d.y * SCALE, r: d.r * SCALE }));
+    drawSyncedBrassLoupe(archiveInk, view.archive.canvas, x, y, state.spectrum);
+    drawSyncedBrassLoupe(exhibitInk, view.exhibit.canvas, x, y, state.spectrum, glowing);
+  }
+}
+
+function overlaysAreAnimating(now) {
+  const stampLanding = [...state.stampedAt.values()].some((t) => now - t < STAMP_MS);
+  const sonarLive = state.sonar && now < state.sonar.until && state.sonar.frozenPhase === undefined;
+  const missFading = state.missStrike && now - state.missStrike.at < MISS_MS;
+  return stampLanding || sonarLive || missFading || now - state.blinkStartedAt < BLINK_MS;
+}
+
+function requestOverlayAnimation() {
+  if (animationPending) return;
+  animationPending = true;
+  const frame = (now) => {
+    redrawEvidenceOverlays(now);
+    if (overlaysAreAnimating(now)) requestAnimationFrame(frame);
+    else {
+      animationPending = false;
+      redrawEvidenceOverlays();
+    }
+  };
+  requestAnimationFrame(frame);
+}
+
+function bindPointerInspection() {
+  for (const canvas of [view.archive.canvas, view.exhibit.canvas]) {
+    const toPlate = (event) => {
+      const box = canvas.getBoundingClientRect();
+      state.reticle = {
+        x: ((event.clientX - box.left) / box.width) * PLATE_W,
+        y: ((event.clientY - box.top) / box.height) * PLATE_H,
+      };
+    };
+    canvas.onmousemove = (event) => {
+      toPlate(event);
+      if (!animationPending) redrawEvidenceOverlays();
+    };
+    canvas.onclick = (event) => {
+      toPlate(event);
+      inspectCoordinate(state.reticle.x, state.reticle.y);
+    };
+  }
+}
+
+function moveReticle(dx, dy) {
+  state.reticle.x = Math.max(0, Math.min(PLATE_W, state.reticle.x + dx));
+  state.reticle.y = Math.max(0, Math.min(PLATE_H, state.reticle.y + dy));
+  redrawEvidenceOverlays();
+}
+
+const RETICLE_STEPS = {
+  w: [0, -10], arrowup: [0, -10], s: [0, 10], arrowdown: [0, 10],
+  a: [-10, 0], arrowleft: [-10, 0], d: [10, 0], arrowright: [10, 0],
+};
+
+function bindKeyboardShortcuts() {
+  window.onkeydown = (event) => {
+    const key = event.key.toLowerCase();
+    if (key === ' ' || key.startsWith('arrow')) event.preventDefault();
+    if (RETICLE_STEPS[key]) moveReticle(...RETICLE_STEPS[key]);
+    else if (key === 'h') triggerQuadrantSonar();
+    else if (key === 'b') triggerBlinkComparator();
+    else if (key === 'l') toggleBrassLoupe();
+    else if (['1', '2', '3'].includes(key)) setLightSpectrum(['DAY', 'UV', 'RAKE'][Number(key) - 1]);
+    else if (key === 'm') toggleSound();
+    else if (key === 'r') restartFolio();
+    else if (key === ' ' || key === 'enter') inspectCoordinate(state.reticle.x, state.reticle.y);
+  };
+}
+
+function openAtlas() {
+  renderFourWingAtlas({
+    cases: CASES,
+    completed: state.completed,
+    stars: state.stars,
+    current: state.caseIndex,
+    onSelect: (index) => {
+      state.shot = null;
+      loadFolioCase(index);
+    },
+  });
+}
+
+function bindToolButtons() {
+  const on = (id, handler) => { document.getElementById(id).onclick = handler; };
+  on('atlasBtn', openAtlas);
+  on('atlasTitleBtn', openAtlas);
+  on('modeBtn', cycleInspectionMode);
+  on('sonarBtn', triggerQuadrantSonar);
+  on('blinkBtn', triggerBlinkComparator);
+  on('loupeBtn', toggleBrassLoupe);
+  on('muteBtn', toggleSound);
+  on('restartBtn', restartFolio);
+  document.querySelectorAll('[data-spectrum]').forEach((button) => {
+    button.onclick = () => setLightSpectrum(button.dataset.spectrum);
+  });
+}

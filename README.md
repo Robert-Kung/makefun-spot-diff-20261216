@@ -4,7 +4,7 @@
 [![Rank](https://make.fun/badge/best-spot-the-difference-game-20261216-0400/Robert-Kung/makefun-spot-diff-20261216/rank.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261216-0400)
 [![Reward](https://make.fun/badge/best-spot-the-difference-game-20261216-0400/Robert-Kung/makefun-spot-diff-20261216/reward.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261216-0400)
 
-An original offline desktop-browser Spot-the-Difference game built for [make.fun](https://make.fun/bounty/best-spot-the-difference-game-20261216-0400): inspect 6 engraved-watercolor museum plates side by side (`ARCHIVE — ORIGINAL` vs `EXHIBIT — SUSPECT`), uncover 54 fair story-driven differences with a synchronized 2.1× brass magnifying loupe, charge Quadrant Sonar hints via Eagle-Eye Streaks, and race the inspection timer across Curator, Forensic, and Daily Seed modes.
+An original offline desktop-browser Spot-the-Difference game built for [make.fun](https://make.fun/bounty/best-spot-the-difference-game-20261216-0400): inspect engraved-watercolor museum plates side by side (`ARCHIVE — ORIGINAL` vs `EXHIBIT — SUSPECT`) across a 4-Wing, 24-folio atlas with 234 fair story-driven differences, stamp each find in vermilion ink, examine details with a synced 2.4× brass loupe under Daylight / UV 365nm / Raking light, use Quadrant Sonar and the Blink Comparator, race a burning wax-candle clock, and unmask one of four master forgers on the Forgery Warrant. Modes: Curator, Forensic and Daily Seed.
 
 ## Play Locally
 

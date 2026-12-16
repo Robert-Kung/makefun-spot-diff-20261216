@@ -34,6 +34,7 @@ export function draw(c, on) {
 
 function sky(c, on) {
   fill(c, rect(0, 0, W, WATER), linear(c, 0, 0, 0, WATER, ['#17337e', '#2f53a0', '#6d86bb', '#d9bf8f']));
+  twilightMist(c);
   for (const [x, y, w] of [[70, 118, 150], [300, 84, 190], [500, 140, 130], [210, 176, 170], [420, 200, 120]]) {
     wash(c, ell(x, y, w / 2, 5), '#f6e3bd', 0.2);
     ink(c, path(x - w * 0.4, y + 3, x + w * 0.35, y + 3), 0.5, '#f6e3bd', 0.35);
@@ -47,6 +48,13 @@ function sky(c, on) {
   for (const [x, y, s] of [[91, 53, 4], [101, 63, 3], [94, 66, 2]]) fill(c, circ(x, y, s), '#d8c9a2', 0.7);
   ink(c, circ(96, 58, 17), 0.7, INK, 0.6);
   c.restore();
+}
+
+/** Peach-gold twilight mist over the lagoon, warmest behind the domes. */
+function twilightMist(c) {
+  fill(c, rect(0, 168, W, WATER - 168), linear(c, 0, 168, 0, WATER, ['#ffc89000', '#ffc79566', '#ffd9a8aa', '#ffe6bf99']));
+  glow(c, 345, 236, 150, '#ffd3a0', 0.45);
+  glow(c, 345, 248, 70, '#fff0d0', 0.35);
 }
 
 function farShore(c) {
@@ -233,6 +241,7 @@ function canal(c, on) {
   }
   c.globalAlpha = 0.35; c.strokeStyle = '#0c2a33'; c.stroke(); c.globalAlpha = 1;
   waterShimmer(c, 90, WATER + 3, 510, 132, 912);
+  canalTwilightReflections(c);
   for (let i = 0; i < 6; i++) ink(c, path(199 + (i % 2) * 3, 284 + i * 7, 211 + (i % 2) * 3 - i, 284 + i * 7), 1.6, '#ffd98a', 0.6 - i * 0.07);
   if (!on('reflection')) {
     glow(c, 60, 324, 24, '#ffd27a', 0.35);
@@ -243,7 +252,30 @@ function canal(c, on) {
   }
 }
 
+/** Peach sky reflections broken into strokes on the water. */
+function canalTwilightReflections(c) {
+  wash(c, rect(0, WATER + 1, W, 10), '#f6c995', 0.3);
+  const r = rng(915);
+  c.beginPath();
+  for (let i = 0; i < 70; i++) {
+    const y = WATER + 4 + r() * 40, x = 250 + r() * 200 - (y - WATER) * 0.4, l = 6 + r() * 18;
+    c.moveTo(x, y); c.lineTo(x + l, y);
+  }
+  c.globalAlpha = 0.3; c.strokeStyle = '#ffd9a8'; c.lineWidth = 1.1; c.stroke(); c.globalAlpha = 1;
+}
+
+/** Wake ripples astern and a small bow wave. */
+function gondolaWake(c) {
+  for (let i = 0; i < 5; i++) {
+    const cx = 272 - i * 26, rx = 18 + i * 9, ry = 4 + i * 1.6;
+    ink(c, shape((k) => k.ellipse(cx, 360 + i * 1.5, rx, ry, 0, Math.PI * 0.15, Math.PI * 0.85)), 1, '#eaf6ef', 0.42 - i * 0.07);
+    ink(c, shape((k) => k.ellipse(cx, 357 + i * 1.5, rx, ry, 0, Math.PI * 1.15, Math.PI * 1.85)), 0.8, '#eaf6ef', 0.3 - i * 0.05);
+  }
+  for (let i = 0; i < 3; i++) ink(c, path(478 + i * 6, 336 + i * 3, 490 + i * 7, 342 + i * 4), 1, '#eaf6ef', 0.45 - i * 0.12);
+}
+
 function gondola(c, on) {
+  gondolaWake(c);
   fill(c, ell(380, 366, 92, 7), '#08171d', 0.45);
   const hull = shape((k) => {
     k.moveTo(284, 330); k.quadraticCurveTo(300, 346, 380, 348); k.quadraticCurveTo(450, 348, 474, 330);

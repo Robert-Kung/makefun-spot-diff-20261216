@@ -1,1 +1,121 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>THE FORGER'S DOSSIER · V3</title><link rel="icon" href="data:," /><link rel="stylesheet" href="style.css"></head><body><main id="folio"><header class="top"><div class="brand"><b>THE FORGER'S DOSSIER</b><small>DEPARTMENT OF FINE ART · CASEBOOK 1898</small></div><span id="wingName">WING I · GRAND GALLERY</span><button id="caseBtn">FOLIO 01 / 24</button><button id="modeBtn">CURATOR ▾</button><span id="forensicBadge">FORENSIC</span><div class="remain"><small>REMAINING</small><b id="remain">8 / 8</b></div><div class="streak">EAGLE-EYE <b id="streak">×1</b></div><div class="seals" id="seals"></div><button id="sonarBtn" title="Quadrant sonar (H)">⌖ H</button><button id="blinkBtn">BLINK · B 2</button><div class="spectra"><button data-spectrum="DAY">DAY</button><button data-spectrum="UV">UV</button><button data-spectrum="RAKE">RAKE</button></div><button id="loupeBtn" title="Loupe (L)">◉ L</button><button id="wallBtn">4-WING ATLAS</button><div class="watch"><b id="timer">03:00</b><div class="bar"><i id="timebar"></i></div><div id="candle"><i></i><b id="candleFill"></b></div></div></header><section class="stage"><article class="panel"><div class="label">ARCHIVE <span>— ORIGINAL</span></div><div class="art"><canvas id="left"></canvas><canvas class="overlay" id="ol"></canvas></div></article><div class="gutter">✦</div><article class="panel"><div class="label">EXHIBIT <span>— SUSPECT</span></div><div class="art"><canvas id="right"></canvas><canvas class="overlay" id="or"></canvas></div></article><div id="reticle"></div><div id="vignette"></div><div id="blinkFlash">BLINK COMPARATOR</div></section><footer><div class="note"><small>DETECTIVE'S EVIDENCE</small><b id="evidence">The forgery awaits discovery.</b></div><div class="suspect-strip"><small>SUSPECT TELLS</small><div id="suspects"></div></div><div class="legend">MOVE <b>WASD</b> · INSPECT <b>SPACE</b> · SONAR <b>H</b> · BLINK <b>B</b> · LOUPE <b>1 / 2 / 3</b></div><button id="muteBtn">SOUND ON · M</button><button id="restartBtn">RESTART · R</button></footer><div class="toast" id="toast"></div><div class="modal hidden" id="wall"><div class="dialog"><button class="close">×</button><small>THE ARCHIVE REGISTER · 4-WING ATLAS</small><h2>Twenty-four curated folios</h2><div id="caseList" class="case-list"></div></div></div><div class="modal hidden" id="cert"><div class="certificate"><small>THE ARCHIVE · AUTHENTICATION OFFICE</small><h1>Forgery inspection</h1><div id="certCase"></div><div id="certStats"></div><div id="unmasked"></div><div id="suspectCards"></div><div id="progressStrip" class="progress-strip"></div><ul id="checklist"></ul><button id="nextBtn">NEXT FOLIO →</button></div></div></main><script type="module" src="src/main.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>THE FORGER'S DOSSIER · Museum Spot-the-Difference</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="folio">
+  <header class="hud">
+    <button class="hud-brand" id="atlasTitleBtn" title="Open the 4-Wing Atlas">
+      <b>THE FORGER'S DOSSIER</b>
+      <small id="folioLabel">WING I · FOLIO 01 / 24</small>
+    </button>
+
+    <section class="hud-progress" aria-label="Inspection progress">
+      <div class="hud-remaining">
+        <small>REMAINING</small>
+        <b id="remainingCount">8 / 8</b>
+      </div>
+      <div class="hud-streak" title="Eagle-Eye streak">
+        <small>STREAK</small>
+        <b id="streakCount">×1</b>
+      </div>
+      <div class="hud-seals" id="waxSeals" title="Wax seals: each miss breaks one"></div>
+      <button class="mode-pill" id="modeBtn" title="Switch inspection mode">CURATOR</button>
+    </section>
+
+    <nav class="hud-tools" aria-label="Forensic tools">
+      <button id="sonarBtn" title="Quadrant sonar (H)"><kbd>H</kbd> Sonar <i id="sonarCharges">2</i></button>
+      <button id="blinkBtn" title="Blink comparator (B)"><kbd>B</kbd> Blink <i id="blinkCharges">2</i></button>
+      <button id="loupeBtn" title="Brass loupe (L)"><kbd>L</kbd> Loupe</button>
+      <button id="atlasBtn" title="4-Wing Atlas">Atlas</button>
+    </nav>
+
+    <div class="hud-clock">
+      <div class="clock-face">
+        <b id="clockTime">03:00</b>
+        <div class="tension-bar"><i id="tensionFill"></i></div>
+      </div>
+      <div class="wax-candle" id="waxCandle"><b id="candleWax"><i class="wick"></i></b></div>
+    </div>
+  </header>
+
+  <section class="stage" id="stage">
+    <article class="panel panel-archive">
+      <div class="panel-label">ARCHIVE <span>— ORIGINAL</span></div>
+      <div class="panel-stamp verified">ARCHIVE · VERIFIED</div>
+      <div class="art">
+        <canvas id="archiveCanvas"></canvas>
+        <canvas class="overlay" id="archiveOverlay"></canvas>
+      </div>
+    </article>
+    <article class="panel panel-exhibit">
+      <div class="panel-label">EXHIBIT <span>— SUSPECT</span></div>
+      <div class="panel-stamp suspect">FORGERY / SUSPECT</div>
+      <div class="art">
+        <canvas id="exhibitCanvas"></canvas>
+        <canvas class="overlay" id="exhibitOverlay"></canvas>
+      </div>
+    </article>
+    <p class="placard" id="placard"></p>
+    <div class="urgency-vignette"></div>
+    <div class="blink-banner" id="blinkBanner">BLINK COMPARATOR</div>
+  </section>
+
+  <footer class="archive-bar">
+    <div class="evidence-note">
+      <small>DETECTIVE'S EVIDENCE</small>
+      <b id="evidenceNote">The forgery awaits discovery.</b>
+    </div>
+    <div class="suspect-tells">
+      <small>SUSPECT TELLS</small>
+      <div id="suspectTells"></div>
+    </div>
+    <div class="spectrum-toggle" aria-label="Light spectrum">
+      <small>LIGHT</small>
+      <div>
+        <button data-spectrum="DAY"><kbd>1</kbd> DAY</button>
+        <button data-spectrum="UV"><kbd>2</kbd> UV</button>
+        <button data-spectrum="RAKE"><kbd>3</kbd> RAKE</button>
+      </div>
+    </div>
+    <div class="key-legend">CLICK or <b>SPACE</b> to inspect · <b>WASD</b> move</div>
+    <button id="muteBtn">SOUND ON · M</button>
+    <button id="restartBtn">RESTART · R</button>
+  </footer>
+
+  <div class="evidence-toast" id="evidenceToast"></div>
+
+  <div class="modal hidden" id="atlasModal">
+    <div class="atlas-dialog">
+      <button class="modal-close" id="atlasClose">×</button>
+      <small>THE ARCHIVE REGISTER · 4-WING ATLAS</small>
+      <h2>Twenty-four curated folios</h2>
+      <nav class="wing-tabs" id="wingTabs"></nav>
+      <div class="atlas-score" id="atlasScore"></div>
+      <div class="folio-grid" id="folioGrid"></div>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="certModal">
+    <div class="certificate">
+      <div class="cert-seal" id="certSeal">FORGERY PROVED</div>
+      <small>THE ARCHIVE · FORGERY WARRANT</small>
+      <h1 id="certTitle">Forgery inspection</h1>
+      <div class="cert-case" id="certCase"></div>
+      <div class="cert-stats" id="certStats"></div>
+      <div class="cert-verdict" id="certVerdict"></div>
+      <div class="suspect-lineup" id="suspectLineup"></div>
+      <div class="atlas-strip" id="atlasStrip"></div>
+      <ul class="clue-checklist" id="clueChecklist"></ul>
+      <button class="cert-next" id="nextFolioBtn">NEXT FOLIO →</button>
+    </div>
+  </div>
+</main>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

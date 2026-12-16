@@ -1,30 +1,23 @@
-// The rogues' gallery and the exhibition: four master forgers, four wings of rising difficulty,
-// and the 24 curated folios built from the six engraved plates. Every folio names one culprit
-// and is curated so that culprit leaves strictly more tells than any other hand, so a player who
-// reads the tells can name the forger. Nothing here is random: the same plates give the same
-// catalogue on every machine.
+// The four master forgers, the four wings and the 24 curated folios. Each folio's culprit leaves
+// strictly more tells than any rival, so reading the tells names the forger. Fully deterministic.
 
-/** The four master forgers. `tells` lists what each one's brush gives away. */
+/** The four master forgers; `specialty` is what each one's brush gives away. */
 export const FORGERS = [
   {
-    id: 'clockwright', name: 'M. Vane — The Clockwright', alias: 'The Clockwright', monogram: 'MV',
+    id: 'clockwright', name: 'M. Vane — The Clockwright', monogram: 'MV',
     accent: '#c99a42', specialty: 'Dials, gears and every moving part',
-    tells: ['hands set to the wrong hour', 'teeth, spokes and rivets miscounted', 'tools and instruments turned about'],
   },
   {
-    id: 'reflectionist', name: 'V. Moretti — The Reflectionist', alias: 'The Reflectionist', monogram: 'VM',
+    id: 'reflectionist', name: 'V. Moretti — The Reflectionist', monogram: 'VM',
     accent: '#3f7fc4', specialty: 'Light, flame, glass and shadow',
-    tells: ['flames lit or snuffed', 'reflections and glints that cannot be', 'moons, suns and comets out of place'],
   },
   {
-    id: 'botanist', name: 'L. Ashworth — The Botanist', alias: 'The Botanist', monogram: 'LA',
+    id: 'botanist', name: 'L. Ashworth — The Botanist', monogram: 'LA',
     accent: '#4f8a4a', specialty: 'Flora, birds and small living things',
-    tells: ['petals, fronds and twigs added', 'birds and beasts that were never there', 'insects slipped into the margins'],
   },
   {
-    id: 'calligrapher', name: 'K. Sato — The Calligrapher', alias: 'The Calligrapher', monogram: 'KS',
+    id: 'calligrapher', name: 'K. Sato — The Calligrapher', monogram: 'KS',
     accent: '#c4372b', specialty: 'Seals, numerals, ledgers and carved emblems',
-    tells: ['numerals and inscriptions rewritten', 'seals, crests and flags recut', 'architecture quietly re-carved'],
   },
 ];
 
@@ -49,11 +42,7 @@ function hash(...parts) {
   return h >>> 0;
 }
 
-/**
- * Pick the culprit for a folio of `n` diffs from one plate: the forger the rotation prefers, or
- * the next one round, who can leave strictly more tells than any rival. A forger with m tells can
- * take the folio when the rivals, each held to m - 1 tells, can fill the remaining n - m places.
- */
+/** The rotation's preferred forger (or the next) who can out-tell every rival in `n` diffs. */
 function chooseCulprit(diffs, n, start) {
   const count = (id) => diffs.filter((d) => d.forger === id).length;
   for (let k = 0; k < ORDER.length; k++) {
@@ -64,11 +53,7 @@ function chooseCulprit(diffs, n, start) {
   return null;
 }
 
-/**
- * Build the 24 curated folios: every wing hangs all six plates. Each folio takes every tell of
- * its culprit, then fills with the other forgers' tells in hash order, holding each rival below
- * the culprit's count. Returns folios in play order (Wing I first) with the diffs shuffled.
- */
+/** Build the 24 folios (4 wings × 6 plates): all the culprit's tells, rivals held below them. */
 export function buildFolioCatalog(plates) {
   const folios = [];
   WINGS.forEach((wing, w) => {
@@ -110,4 +95,10 @@ export function analyzeSuspectTells(foundDiffs) {
       tells: tells.map((d) => d.id),
     };
   }).sort((a, b) => b.score - a.score || ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+}
+
+/** Judge an accusation: the named forger and whether they are the folio's true culprit. */
+export function unmaskMasterForger(gameCase, accusedId) {
+  const forger = FORGERS.find((f) => f.id === accusedId);
+  return forger ? { forger, correct: accusedId === gameCase.culprit } : null;
 }
