@@ -1,25 +1,30 @@
 // Plate IV — Ukiyo-e Mountain Teahouse: a woodblock-style print in vermilion, pine and cream —
 // a snow-capped peak over curling waves, a drum bridge, a teahouse and a tea tray on red felt.
-import { W, H, TAU, INK, rng, rect, ell, circ, poly, path, shape, fill, ink, wash, paint, linear, hatch, shade } from './brush.js';
+import { W, H, TAU, INK, rng, rect, ell, circ, poly, path, shape, fill, ink, wash, paint, linear, hatch, shade,
+  washGrad, waterShimmer, windowGlow } from './brush.js';
 
 export const caption = ['Pl. IV — Teahouse beneath the Snow Peak, after a woodblock', 'Archive Nº 1851-U'];
 export const diffs = [
-  { id: 'spout', x: 470, y: 352, r: 27, note: 'Teapot spout reversed to the right' },
-  { id: 'crest', x: 440, y: 293, r: 20, note: 'An extra curling wave crest added' },
-  { id: 'seal', x: 564, y: 140, r: 13, note: "The publisher's red seal is missing" },
-  { id: 'lantern', x: 160, y: 206, r: 15, note: 'Lantern crest changed from ring to lozenge' },
-  { id: 'twig', x: 248, y: 57, r: 21, note: 'Extra blossom twig on the cherry bough' },
-  { id: 'post', x: 240, y: 253, r: 13, note: 'The drum bridge lost a railing post' },
-  { id: 'cups', x: 404, y: 370, r: 13, note: 'Only two teacups set on the tray' },
-  { id: 'crane', x: 483, y: 24, r: 20, note: "Crane's far wing raised mid-beat" },
-  { id: 'ridge', x: 141, y: 133, r: 14, note: 'Roof ridge given an extra curled end tile' },
+  { id: 'spout', x: 470, y: 352, r: 30, note: 'Teapot spout reversed to the right', forger: 'clockwright', spectrum: 'raking' },
+  { id: 'crest', x: 439, y: 291, r: 28, note: 'An extra curling wave crest added', forger: 'reflectionist', spectrum: 'uv' },
+  { id: 'seal', x: 564, y: 140, r: 13, note: "The publisher's red seal is missing", forger: 'calligrapher', spectrum: 'uv' },
+  { id: 'lantern', x: 160, y: 206, r: 15, note: 'Lantern crest changed from ring to lozenge', forger: 'calligrapher', spectrum: 'daylight' },
+  { id: 'twig', x: 247, y: 58, r: 27, note: 'Extra blossom twig on the cherry bough', forger: 'botanist', spectrum: 'daylight' },
+  { id: 'post', x: 240, y: 253, r: 13, note: 'The drum bridge lost a railing post', forger: 'calligrapher', spectrum: 'raking' },
+  { id: 'cups', x: 404, y: 370, r: 13, note: 'Only two teacups set on the tray', forger: 'clockwright', spectrum: 'daylight' },
+  { id: 'crane', x: 483, y: 24, r: 23, note: "Crane's far wing raised mid-beat", forger: 'botanist', spectrum: 'daylight' },
+  { id: 'ridge', x: 141, y: 133, r: 14, note: 'Roof ridge given an extra curled end tile', forger: 'calligrapher', spectrum: 'raking' },
+  { id: 'mon', x: 80, y: 183, r: 11, note: 'Noren crest recut as three fish-scale triangles', forger: 'calligrapher', spectrum: 'uv' },
+  { id: 'sun', x: 300, y: 118, r: 15, note: 'The rising sun repainted as a pale moon', forger: 'reflectionist', spectrum: 'uv' },
+  { id: 'sail', x: 484, y: 246, r: 21, note: 'The bay sail is rigged on the wrong side', forger: 'clockwright', spectrum: 'raking' },
+  { id: 'dragonfly', x: 90, y: 350, r: 14, note: 'A dragonfly skims the bay below the teahouse', forger: 'botanist', spectrum: 'daylight' },
 ];
 
 const VERM = '#d4452e', PINE = '#2f5f4f', CREAM = '#f1e4c3', SEA = '#2f6170', SNOW = '#fbf6ea';
 const deck = (x) => 300 - 38 * (1 - ((x - 220) / 70) ** 2);
 
 export function draw(c, on) {
-  sky(c);
+  sky(c, on);
   mountain(c);
   water(c, on);
   bridge(c, on);
@@ -30,8 +35,13 @@ export function draw(c, on) {
   tray(c, on);
 }
 
-function sky(c) {
+function sky(c, on) {
   fill(c, rect(0, 0, W, 260), linear(c, 0, 0, 0, 150, ['#df7a5c', '#eab48c', CREAM]));
+  // bokashi: a second Prussian-blue block wiped to nothing, printed over the dawn
+  washGrad(c, rect(0, 0, W, 90), linear(c, 0, 0, 0, 90, ['rgba(38,58,108,0.85)', 'rgba(38,58,108,0)']), 0.6);
+  ink(c, shape((k) => { for (let y = 6; y < 250; y += 7) { k.moveTo(0, y); k.bezierCurveTo(200, y + 2, 400, y - 2, W, y + 1); } }), 0.5, '#8a5a3a', 0.06);
+  if (on('sun')) { fill(c, circ(300, 118, 11), '#f6f0de'); ink(c, circ(300, 118, 11), 0.6, '#b8a888'); }
+  else { windowGlow(c, 300, 118, 15, '#ff9a6a'); fill(c, circ(300, 118, 11), VERM); }
   for (const [x, y, w] of [[60, 110, 120], [330, 206, 210], [520, 220, 150]]) {
     const cloud = shape((k) => { k.moveTo(x - w / 2, y); for (let i = 0; i < 5; i++) k.arc(x - w / 2 + w * (i + 0.5) / 5, y, w / 10, Math.PI, 0); k.lineTo(x + w / 2, y + 6); k.lineTo(x - w / 2, y + 6); k.closePath(); });
     paint(c, cloud, SNOW, 0.95, 0.9);
@@ -42,6 +52,7 @@ function mountain(c) {
   const body = poly(232, 254, 392, 86, 416, 86, 592, 254);
   fill(c, body, linear(c, 0, 90, 0, 254, ['#2e4f64', '#4d7488', '#9bb7ae']));
   ink(c, body, 1.3);
+  hatch(c, poly(404, 86, 592, 254, 480, 254), 0.95, 3, 0.16);
   const snow = poly(352, 128, 392, 86, 416, 86, 458, 130, 446, 126, 438, 138, 426, 126, 414, 142, 402, 126, 390, 140, 378, 124, 366, 136);
   paint(c, snow, SNOW, 1, 1);
   for (let i = 0; i < 9; i++) ink(c, path(398 + i * 2, 92, 360 + i * 12, 150 + (i % 3) * 18), 0.6, '#ffffff', 0.35);
@@ -66,6 +77,8 @@ function crest(c, x, y, s) {
   paint(c, wave, '#1f4a5e', 1, 1);
   ink(c, shape((k) => { k.moveTo(x - 18 * s, y + 6 * s); k.quadraticCurveTo(x - 14 * s, y - 10 * s, x + 4 * s, y - 10 * s); }), 1.4, SNOW);
   for (let i = 0; i < 4; i++) fill(c, circ(x + (6 + i * 4) * s, y - (13 - i * 2.6) * s, 2.2 * s), SNOW);
+  ink(c, shape((k) => { for (let i = 0; i < 5; i++) { const fx = x + (4 + i * 3.4) * s, fy = y - (15 - i * 2.4) * s; k.moveTo(fx, fy); k.quadraticCurveTo(fx + 2 * s, fy - 3 * s, fx + 3.5 * s, fy - 1 * s); } }), 0.9, SNOW);
+  ink(c, shape((k) => { k.moveTo(x - 12 * s, y + 10 * s); k.quadraticCurveTo(x - 8 * s, y - 4 * s, x + 2 * s, y - 6 * s); }), 0.7, '#9ac8cc', 0.8);
 }
 
 function water(c, on) {
@@ -73,11 +86,13 @@ function water(c, on) {
   for (let y = 262; y < 400; y += 9) {
     ink(c, shape((k) => { k.moveTo(0, y); for (let x = 0; x <= W; x += 30) k.quadraticCurveTo(x + 15, y - 4, x + 30, y); }), 0.7, '#dfeee6', 0.4);
   }
+  washGrad(c, rect(0, 254, W, 40), linear(c, 0, 254, 0, 294, ['rgba(20,52,72,0.7)', 'rgba(20,52,72,0)']), 0.5);
+  waterShimmer(c, 300, 300, 300, 30, 254, '#eaf6f0');
   for (const x of [320, 380, 500, 560]) crest(c, x, 292, 1);
   if (on('crest')) crest(c, 440, 292, 1);
   // a little sail upon the bay
   paint(c, poly(470, 262, 498, 262, 494, 270, 474, 270), '#5a3a26', 1, 0.8);
-  paint(c, poly(484, 260, 484, 232, 500, 258), SNOW, 1, 0.8);
+  paint(c, on('sail') ? poly(484, 260, 484, 232, 468, 258) : poly(484, 260, 484, 232, 500, 258), SNOW, 1, 0.8);
 }
 
 function bridge(c, on) {
@@ -104,6 +119,7 @@ function teahouse(c, on) {
     for (let y = 196; y <= 296; y += 20) ink(c, path(x0, y, x0 + 37, y), 0.8, '#6a5030');
   }
   wash(c, rect(19, 196, 121, 100), '#f8e6b0', 0.35);
+  windowGlow(c, 79, 250, 46, '#ffd890');
   paint(c, rect(0, 300, 160, 10), '#6a4428', 1, 1);
   hatch(c, rect(0, 300, 160, 10), 0, 2, 0.4);
   const roof = poly(0, 170, 26, 142, 136, 142, 168, 172, 150, 168, 12, 168);
@@ -116,11 +132,14 @@ function teahouse(c, on) {
   else paint(c, poly(134, 144, 134, 132, 142, 128, 142, 140), '#2a343a', 1, 0.9);
   // noren curtain and lantern
   for (let i = 0; i < 3; i++) paint(c, rect(60 + i * 14, 172, 12, 22), '#2a4a6a', 1, 0.7);
+  if (on('mon')) for (const [x, y] of [[80, 178.5], [77, 184], [83, 184]]) fill(c, poly(x, y - 3, x + 3, y + 2, x - 3, y + 2), CREAM);
+  else { ink(c, circ(80, 183, 4), 1.4, CREAM); fill(c, circ(80, 183, 1.3), CREAM); }
   ink(c, path(160, 170, 160, 190), 1);
   paint(c, rect(153, 188, 14, 4), INK, 1, 0);
   paint(c, ell(160, 206, 11, 15), VERM, 1, 1.1);
   for (let i = -2; i <= 2; i++) ink(c, ell(160, 206, Math.abs(i) * 4 + 0.5, 15), 0.4, INK, 0.4);
   paint(c, rect(153, 220, 14, 4), INK, 1, 0);
+  windowGlow(c, 160, 206, 18, '#ff9a5a');
   if (on('lantern')) paint(c, poly(160, 199, 166, 206, 160, 213, 154, 206), INK, 1, 0);
   else { ink(c, circ(160, 206, 5.5), 2); fill(c, circ(160, 206, 1.6), INK); }
 }
@@ -176,6 +195,11 @@ function cartouche(c, on) {
 }
 
 function tray(c, on) {
+  if (on('dragonfly')) {
+    for (const s of [-1, 1]) for (const d of [-3, 3]) fill(c, ell(90 + s * 6, 348 + d * 0.6, 6.5, 2, s * (d > 0 ? 0.35 : -0.25)), '#e8f4f0', 0.85);
+    ink(c, path(78, 349, 99, 351), 1.8, '#1f4a5e');
+    fill(c, circ(100, 351, 1.8), VERM);
+  }
   // pine bough from the right edge
   ink(c, shape((k) => { k.moveTo(600, 182); k.quadraticCurveTo(560, 200, 540, 232); }), 4, '#3a2418');
   for (const [x, y] of [[566, 194], [548, 214], [586, 186], [540, 234]]) {

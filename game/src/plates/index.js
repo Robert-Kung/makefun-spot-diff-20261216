@@ -1,6 +1,7 @@
 // The six engraved plates and the one function that prints them: paper, painting clipped to the
-// plate mark, an optional daily light glaze (laid identically on both plates) and the caption.
-import { W, H, INNER, paper, plateMark, fill, rect } from './brush.js';
+// plate mark, the engraved vignette, an optional light glaze (laid identically on both plates)
+// and the caption.
+import { W, H, INNER, paper, plateMark, fill, rect, radial, engravedVignette } from './brush.js';
 import * as venice from './venice.js';
 import * as orrery from './orrery.js';
 import * as clockmaker from './clockmaker.js';
@@ -13,7 +14,8 @@ export const PLATES = [venice, orrery, clockmaker, ukiyoe, conservatory, divingb
 
 /**
  * Print plate `index` to a new canvas at `scale`. `forged` is the set of difference ids painted
- * in (empty for the ARCHIVE original); `glaze` an optional [colour, alpha, blend] daily light.
+ * in (empty for the ARCHIVE original). `glaze` is an optional light: [colour, alpha, blend,
+ * shadow?] or a WINGS entry carrying one; `shadow` deepens the edges for chiaroscuro wings.
  */
 export function printPlate(index, forged, scale = 2, glaze = null) {
   const canvas = document.createElement('canvas');
@@ -21,14 +23,17 @@ export function printPlate(index, forged, scale = 2, glaze = null) {
   const c = canvas.getContext('2d');
   c.scale(scale, scale);
   const plate = PLATES[index];
+  const g = glaze && (glaze.glaze || glaze);
   paper(c);
   c.save();
   c.beginPath(); c.rect(...INNER); c.clip();
   plate.draw(c, (id) => forged.has(id));
-  if (glaze) {
-    c.globalCompositeOperation = glaze[2];
-    fill(c, rect(...INNER), glaze[0], glaze[1]);
+  engravedVignette(c);
+  if (g) {
+    c.globalCompositeOperation = g[2];
+    fill(c, rect(...INNER), g[0], g[1]);
     c.globalCompositeOperation = 'source-over';
+    if (g[3]) fill(c, rect(...INNER), radial(c, W / 2, H / 2, 110, 380, ['rgba(24,14,6,0)', `rgba(24,14,6,${g[3]})`]));
   }
   c.restore();
   plateMark(c, ...plate.caption);

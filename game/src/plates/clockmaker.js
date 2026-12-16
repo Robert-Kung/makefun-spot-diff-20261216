@@ -1,18 +1,23 @@
 // Plate III — Antique Clockmaker's Workshop: amber panelling hung with a regulator and a cuckoo
 // clock, a tool rack, and a green-baize bench strewn with gears, a pocket watch and an oiler.
-import { W, H, TAU, INK, rng, rect, ell, circ, poly, path, arch, shape, fill, ink, wash, paint, linear, radial, glow, hatch, shade, text, gear } from './brush.js';
+import { W, H, TAU, INK, rng, rect, ell, circ, poly, path, arch, shape, fill, ink, wash, paint, linear, radial, glow, hatch, shade, text, gear,
+  washGrad, stippleShadow, windowGlow } from './brush.js';
 
 export const caption = ['Pl. III — The Horologer’s Bench, Rue des Horloges', 'Archive Nº 1834-H'];
 export const diffs = [
-  { id: 'numeral', x: 222, y: 93, r: 14, note: 'Dial shows IV where the maker painted IIII' },
-  { id: 'cuckoo', x: 420, y: 68, r: 16, note: 'Cuckoo bird missing from its little door' },
-  { id: 'wrench', x: 462, y: 302, r: 26, note: "Watchmaker's wrench lies reversed" },
-  { id: 'crack', x: 150, y: 290, r: 19, note: 'Pocket-watch crystal is cracked' },
-  { id: 'gear', x: 384, y: 284, r: 15, note: 'Extra brass gear on the baize mat' },
-  { id: 'stopper', x: 540, y: 246, r: 13, note: 'Inkwell stopper swapped for faceted brass' },
-  { id: 'drop', x: 108, y: 250, r: 12, note: "Oil drop missing from the oiler's spout" },
-  { id: 'book', x: 78, y: 131, r: 18, note: 'Shelf volume slumped out of line' },
-  { id: 'pendulum', x: 200, y: 197, r: 22, note: 'Regulator pendulum rod shortened' },
+  { id: 'numeral', x: 222, y: 93, r: 14, note: 'Dial shows IV where the maker painted IIII', forger: 'calligrapher', spectrum: 'uv' },
+  { id: 'cuckoo', x: 420, y: 68, r: 19, note: 'Cuckoo bird missing from its little door', forger: 'botanist', spectrum: 'daylight' },
+  { id: 'wrench', x: 462, y: 302, r: 27, note: "Watchmaker's wrench lies reversed", forger: 'clockwright', spectrum: 'raking' },
+  { id: 'crack', x: 150, y: 290, r: 19, note: 'Pocket-watch crystal is cracked', forger: 'clockwright', spectrum: 'raking' },
+  { id: 'gear', x: 384, y: 284, r: 15, note: 'Extra brass gear on the baize mat', forger: 'clockwright', spectrum: 'raking' },
+  { id: 'stopper', x: 540, y: 246, r: 13, note: 'Inkwell stopper swapped for faceted brass', forger: 'calligrapher', spectrum: 'daylight' },
+  { id: 'drop', x: 108, y: 250, r: 12, note: "Oil drop missing from the oiler's spout", forger: 'clockwright', spectrum: 'uv' },
+  { id: 'book', x: 77, y: 133, r: 22, note: 'Shelf volume slumped out of line', forger: 'calligrapher', spectrum: 'raking' },
+  { id: 'pendulum', x: 200, y: 197, r: 22, note: 'Regulator pendulum rod shortened', forger: 'clockwright', spectrum: 'raking' },
+  { id: 'reflect', x: 181, y: 149, r: 13, note: 'Window reflection gone from the regulator glass', forger: 'reflectionist', spectrum: 'uv' },
+  { id: 'lens', x: 240, y: 297, r: 12, note: 'Loupe lens tinted amber by a false reflection', forger: 'reflectionist', spectrum: 'daylight' },
+  { id: 'candle', x: 122, y: 124, r: 13, note: 'Shelf candle snuffed to a wisp of smoke', forger: 'reflectionist', spectrum: 'uv' },
+  { id: 'mouse', x: 567, y: 320, r: 17, note: 'A church mouse nibbles at the bench corner', forger: 'botanist', spectrum: 'daylight' },
 ];
 
 const OAK = '#8a5428', DARK = '#4a2a14', BRASS = '#cfa14a', BAIZE = '#3f6b4c';
@@ -38,13 +43,16 @@ function wall(c) {
     }
     c.globalAlpha = 0.18; c.strokeStyle = DARK; c.lineWidth = 0.6; c.stroke(); c.globalAlpha = 1;
   }
+  for (const [x, y] of [[33, 190], [146, 60], [262, 200], [358, 112], [474, 216]]) for (let i = 1; i < 4; i++) ink(c, ell(x, y, i * 3, i * 7), 0.6, DARK, 0.35);
   paint(c, rect(0, 226, W, 8), '#6a3a1a', 1, 1);
   glow(c, 300, 250, 240, '#ffd890', 0.35);
+  washGrad(c, poly(280, 58, 320, 58, 470, 262, 130, 262), linear(c, 0, 58, 0, 262, ['rgba(255,231,168,0.75)', 'rgba(255,231,168,0)']), 0.45);
   // hanging lamp
   ink(c, path(300, 0, 300, 34), 1.2);
   paint(c, poly(276, 58, 324, 58, 312, 36, 288, 36), '#2f5a3a', 1, 1);
   hatch(c, poly(276, 58, 324, 58, 312, 36, 288, 36), 1.2, 2.5, 0.3);
   fill(c, ell(300, 58, 24, 4), '#fff0c0');
+  windowGlow(c, 300, 60, 30, '#ffd890');
 }
 
 function shelf(c, on) {
@@ -63,6 +71,17 @@ function shelf(c, on) {
   }
   paint(c, rect(14, 150, 120, 6), OAK, 1, 1);
   ink(c, path(30, 156, 40, 170, 110, 170, 120, 156), 1.4, DARK);
+  stippleShadow(c, poly(30, 156, 120, 156, 110, 170, 40, 170), 151, 90, '#1a0c06', 0.35);
+  // a candle stub at the end of the shelf
+  paint(c, ell(122, 149, 8, 2.5), '#c9a24a', 1, 0.7);
+  paint(c, rect(119, 132, 6, 17), '#f3ead2', 1, 0.8);
+  ink(c, path(122, 132, 122, 129), 0.9);
+  if (on('candle')) ink(c, shape((k) => { k.moveTo(122, 129); k.bezierCurveTo(126, 124, 118, 120, 123, 113); }), 0.9, '#d8d0c0', 0.8);
+  else {
+    windowGlow(c, 122, 125, 10);
+    fill(c, shape((k) => { k.moveTo(122, 117); k.quadraticCurveTo(127, 125, 122, 130); k.quadraticCurveTo(117, 125, 122, 117); }), '#ffd770');
+    fill(c, ell(122, 126, 1.4, 2.6), '#fff8e0');
+  }
   // a framed escapement diagram
   paint(c, rect(30, 30, 80, 60), '#efe2c4', 1, 1.2);
   ink(c, rect(26, 26, 88, 68), 2.5, '#3a2210');
@@ -75,6 +94,7 @@ function regulator(c, on) {
   paint(c, poly(146, 30, 200, 8, 254, 30), DARK, 1, 1.2);
   paint(c, rect(150, 30, 100, 220), OAK, 1, 1.2);
   hatch(c, rect(150, 30, 100, 220), 1.5, 3.5, 0.2);
+  washGrad(c, rect(150, 30, 100, 220), linear(c, 150, 0, 250, 0, ['rgba(255,220,150,0.35)', 'rgba(74,42,20,0.5)']), 0.5);
   fill(c, circ(200, 80, 36), '#f4e9cc');
   ink(c, circ(200, 80, 36), 2.4, BRASS); ink(c, circ(200, 80, 37.5), 0.8); ink(c, circ(200, 80, 18), 0.5);
   const roman = ['XII', 'I', 'II', 'III', on('numeral') ? 'IV' : 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
@@ -95,6 +115,7 @@ function regulator(c, on) {
   ink(c, circ(200, bob, 10), 0.8);
   for (const x of [178, 222]) ink(c, path(x, 124, x, 230), 1, '#7a5a3a');
   fill(c, poly(170, 128, 190, 128, 172, 236, 168, 236), '#ffffff', 0.08);
+  if (!on('reflect')) for (const [x, y] of [[173, 139], [182, 139], [173, 150], [182, 150]]) fill(c, rect(x, y, 7, 9), '#fff6dc', 0.32);
 }
 
 function cuckoo(c, on) {
@@ -141,6 +162,7 @@ function bench(c, on) {
   hatch(c, top, 0.05, 4, 0.18);
   paint(c, rect(0, 334, W, 76), '#6a3a1a', 1, 1.2);
   shade(c, rect(0, 334, W, 76), 0.2, 4);
+  stippleShadow(c, rect(0, 334, W, 10), 334, 260, '#1a0c06', 0.35);
   for (const x of [60, 240, 420]) { paint(c, rect(x, 346, 130, 46), '#7a4622', 1, 1); paint(c, ell(x + 65, 369, 8, 3), BRASS, 1, 0.7); }
   const mat = poly(62, 268, 520, 268, 534, 326, 50, 326);
   paint(c, mat, BAIZE, 0.95, 1);
@@ -166,7 +188,7 @@ function bench(c, on) {
   if (on('crack')) ink(c, path(139, 280, 147, 288, 145, 294, 156, 301, 160, 299, 147, 288, 153, 281), 0.8, '#2b2b2b');
   // loupe
   paint(c, poly(216, 294, 236, 288, 244, 306, 224, 312), '#1e1e22', 1, 1);
-  paint(c, ell(240, 297, 4, 10, -0.3), '#5a6a78', 1, 0.8);
+  paint(c, ell(240, 297, 4, 10, -0.3), on('lens') ? '#e0a040' : '#5a6a78', 1, 0.8);
   fill(c, ell(239, 294, 1.5, 4, -0.3), '#ffffff', 0.5);
   // gears on the mat
   gear(c, 300, 286, 12, 12, BRASS, -1, 0.2);
@@ -182,6 +204,13 @@ function bench(c, on) {
   paint(c, shape((k) => { k.moveTo(10, -8); k.lineTo(22, -8); k.lineTo(22, -3); k.lineTo(16, -3); k.lineTo(16, 3); k.lineTo(22, 3); k.lineTo(22, 8); k.lineTo(10, 8); k.closePath(); }), '#a8acb4', 1, 1);
   paint(c, circ(-22, 0, 4), '#a8acb4', 1, 0.9); fill(c, circ(-22, 0, 1.5), INK);
   c.restore();
+  if (on('mouse')) {
+    paint(c, ell(566, 320, 9, 5.5), '#8a8078', 1, 0.8);
+    paint(c, poly(558, 318, 553, 314, 556, 322), '#8a8078', 1, 0.6);
+    fill(c, circ(557, 316, 0.9), INK); fill(c, circ(554, 318, 0.8), '#e0a0a0');
+    paint(c, circ(561, 313.5, 2.6), '#c8a0a0', 1, 0.6);
+    ink(c, shape((k) => { k.moveTo(575, 321); k.quadraticCurveTo(582, 326, 578, 331); }), 0.8, '#6a5a50');
+  }
   // inkwell and quill
   paint(c, poly(528, 262, 552, 262, 550, 252, 530, 252), '#2a3a5a', 0.9, 1);
   fill(c, poly(531, 254, 535, 254, 534, 260, 531, 260), '#ffffff', 0.3);

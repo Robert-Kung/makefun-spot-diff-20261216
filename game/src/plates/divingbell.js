@@ -1,24 +1,29 @@
 // Plate VI — Deep-Sea Diving-Bell Museum: an abyssal teal gallery around a riveted brass bell,
 // with pressure gauges, a diver's helmet, a squid in spirit, lanternfish and an anchor.
-import { W, H, TAU, INK, rng, rect, ell, circ, poly, path, shape, fill, ink, wash, paint, linear, radial, glow, hatch, shade, text } from './brush.js';
+import { W, H, TAU, INK, rng, rect, ell, circ, poly, path, shape, fill, ink, wash, paint, linear, radial, glow, hatch, shade, text,
+  sparkle, washGrad, stippleShadow, waterShimmer, windowGlow } from './brush.js';
 
 export const caption = ['Pl. VI — The Bathysphere Gallery, Hall of the Abyss', 'Archive Nº 1898-D'];
 export const diffs = [
-  { id: 'needle', x: 474, y: 96, r: 19, note: 'Pressure gauge needle reads far too deep' },
-  { id: 'rivet', x: 328, y: 262, r: 11, note: 'A brass rivet is missing from the band' },
-  { id: 'bubble', x: 345, y: 187, r: 12, note: 'An extra air bubble behind the porthole' },
-  { id: 'tentacle', x: 557, y: 326, r: 17, note: 'Squid tentacle curls the wrong way' },
-  { id: 'link', x: 125, y: 186, r: 12, note: 'The anchor chain is short one link' },
-  { id: 'digit', x: 298, y: 356, r: 11, note: 'Depth plaque reads 1270, not 1240' },
-  { id: 'glow', x: 100, y: 64, r: 14, note: 'An extra lanternfish glows in the case' },
-  { id: 'grille', x: 504, y: 236, r: 13, note: 'Helmet faceplate grille lost a bar' },
-  { id: 'rose', x: 127, y: 375, r: 15, note: 'Compass rose missing its north-east point' },
+  { id: 'needle', x: 474, y: 96, r: 20, note: 'Pressure gauge needle reads far too deep', forger: 'clockwright', spectrum: 'raking' },
+  { id: 'rivet', x: 328, y: 262, r: 11, note: 'A brass rivet is missing from the band', forger: 'clockwright', spectrum: 'raking' },
+  { id: 'bubble', x: 345, y: 187, r: 12, note: 'An extra air bubble behind the porthole', forger: 'reflectionist', spectrum: 'uv' },
+  { id: 'tentacle', x: 557, y: 326, r: 18, note: 'Squid tentacle curls the wrong way', forger: 'botanist', spectrum: 'daylight' },
+  { id: 'link', x: 125, y: 186, r: 12, note: 'The anchor chain is short one link', forger: 'clockwright', spectrum: 'raking' },
+  { id: 'digit', x: 298, y: 356, r: 11, note: 'Depth plaque reads 1270, not 1240', forger: 'calligrapher', spectrum: 'uv' },
+  { id: 'glow', x: 100, y: 64, r: 14, note: 'An extra lanternfish glows in the case', forger: 'botanist', spectrum: 'uv' },
+  { id: 'grille', x: 504, y: 236, r: 13, note: 'Helmet faceplate grille lost a bar', forger: 'clockwright', spectrum: 'raking' },
+  { id: 'rose', x: 127, y: 375, r: 16, note: 'Compass rose missing its north-east point', forger: 'calligrapher', spectrum: 'daylight' },
+  { id: 'valve', x: 505, y: 178, r: 12, note: 'Valve wheel recast in brass with six spokes', forger: 'clockwright', spectrum: 'daylight' },
+  { id: 'lantern', x: 170, y: 262, r: 16, note: 'Signal lantern burns green, not amber', forger: 'reflectionist', spectrum: 'uv' },
+  { id: 'porthole', x: 266, y: 204, r: 11, note: 'Porthole glass reflects a lamp that is not there', forger: 'reflectionist', spectrum: 'uv' },
+  { id: 'number', x: 503, y: 302, r: 11, note: 'Helmet stand stencilled Nº 7, not Nº 3', forger: 'calligrapher', spectrum: 'daylight' },
 ];
 
 const BRASS = '#c99a42', DEEP = '#0c2d3a', TEAL = '#1d5a64', GLASS = '#5fa8a0';
 
 export function draw(c, on) {
-  gallery(c);
+  gallery(c, on);
   floor(c, on);
   showcase(c, on);
   anchor(c, on);
@@ -28,11 +33,24 @@ export function draw(c, on) {
   squidJar(c, on);
 }
 
-function gallery(c) {
+function gallery(c, on) {
   fill(c, rect(0, 0, W, H), linear(c, 0, 0, 0, 340, ['#081f2b', DEEP, TEAL]));
   for (const x of [40, 520]) { paint(c, shape((k) => { k.moveTo(x - 30, 340); k.lineTo(x - 30, 170); k.arc(x, 170, 30, Math.PI, 0); k.lineTo(x + 30, 340); k.closePath(); }), '#0a2530', 0.7, 0.8); }
   for (const [x0, x1] of [[210, 150], [300, 300], [390, 470]]) fill(c, poly(x0 - 18, 0, x0 + 18, 0, x1 + 50, 340, x1 - 50, 340), '#bfeee6', 0.06);
   hatch(c, rect(0, 0, W, 340), 0.4, 6, 0.12, 0.6, '#9ad0c8');
+  // caustics: shafts of surface light and the rippled net they throw
+  for (const [x0, x1] of [[150, 60], [260, 250], [430, 560]]) washGrad(c, poly(x0 - 10, 0, x0 + 10, 0, x1 + 30, 340, x1 - 30, 340), linear(c, 0, 0, 0, 340, ['rgba(200,250,240,0.4)', 'rgba(200,250,240,0)']), 0.4);
+  const q = rng(92);
+  ink(c, shape((k) => { for (let i = 0; i < 70; i++) { const x = q() * W, y = 14 + q() * 46; k.moveTo(x, y); k.quadraticCurveTo(x + 6, y - 4 + q() * 8, x + 12 + q() * 8, y + q() * 4 - 2); } }), 0.8, '#bff4ea', 0.22);
+  waterShimmer(c, 0, 342, W, 60, 93, '#9ad8cc');
+  // signal lantern on a wall bracket
+  ink(c, path(150, 236, 170, 236, 170, 248), 1.4, '#8a8a80');
+  const lit = on('lantern') ? '#5fe08a' : '#ffc45a';
+  windowGlow(c, 170, 261, 14, lit);
+  paint(c, rect(164, 252, 12, 18), lit, 0.85, 1);
+  for (const x of [164, 170, 176]) ink(c, path(x, 252, x, 270), 0.8, '#3a2a10');
+  paint(c, poly(162, 252, 178, 252, 174, 246, 166, 246), BRASS, 1, 0.8);
+  paint(c, rect(162, 270, 16, 4), BRASS, 1, 0.8);
   const r = rng(91);
   for (let i = 0; i < 26; i++) { const x = r() * W, y = 20 + r() * 300, s = 1 + r() * 2.5; ink(c, circ(x, y, s), 0.6, '#cfeee8', 0.35); }
   // ceiling chain that holds the bell
@@ -105,6 +123,9 @@ function bell(c, on) {
   const body = shape((k) => { k.moveTo(212, 330); k.quadraticCurveTo(222, 200, 230, 130); k.arc(300, 130, 70, Math.PI, 0); k.quadraticCurveTo(378, 200, 388, 330); k.closePath(); });
   fill(c, body, radial(c, 262, 140, 10, 240, ['#f8e0a0', BRASS, '#6a4a18']));
   ink(c, body, 1.4);
+  ink(c, shape((k) => { k.moveTo(246, 96); k.quadraticCurveTo(234, 200, 228, 320); }), 3, '#fff6d0', 0.55);
+  stippleShadow(c, shape((k) => { k.moveTo(352, 330); k.quadraticCurveTo(366, 200, 356, 90); k.lineTo(400, 120); k.lineTo(400, 330); k.closePath(); }), 301, 260, '#3a2408', 0.3);
+  sparkle(c, 268, 86, 5, '#fffbe8');
   hatch(c, shape((k) => { k.moveTo(330, 330); k.quadraticCurveTo(352, 200, 340, 70); k.lineTo(400, 70); k.lineTo(400, 330); k.closePath(); }), 1.3, 3, 0.25);
   paint(c, ell(300, 330, 88, 9), '#5a3e14', 1, 1.2);
   paint(c, rect(292, 56, 16, 6), BRASS, 1, 0.9);
@@ -125,6 +146,7 @@ function bell(c, on) {
     ink(c, circ(x, 200, 20), 1.2);
     fill(c, ell(x - 7, 192, 6, 3, -0.7), '#ffffff', 0.45);
   }
+  if (on('porthole')) { windowGlow(c, 268, 206, 8, '#ffc45a'); sparkle(c, 268, 206, 4.5, '#fff0b8'); }
   const bubbles = [[332, 210, 3], [338, 202, 2.2], [334, 194, 1.6]];
   if (on('bubble')) bubbles.push([345, 186, 3.2]);
   for (const [x, y, s] of bubbles) { ink(c, circ(x, y, s), 0.8, '#e8fff8'); fill(c, circ(x - s * 0.3, y - s * 0.3, s * 0.3), '#ffffff', 0.8); }
@@ -154,6 +176,10 @@ function gauges(c, on) {
   ink(c, path(470, 128, 470, 160, 540, 160, 540, 128), 5, '#7a6a4a');
   ink(c, path(470, 128, 470, 160, 540, 160, 540, 128), 0.8);
   ink(c, path(505, 160, 505, 196), 5, '#7a6a4a');
+  const spokes = on('valve') ? 6 : 4;
+  ink(c, circ(505, 178, 7), 2.2, on('valve') ? BRASS : '#b83a2a');
+  for (let i = 0; i < spokes; i++) { const a = (i / spokes) * TAU + 0.4; ink(c, path(505, 178, 505 + Math.cos(a) * 7, 178 + Math.sin(a) * 7), 1.2, on('valve') ? BRASS : '#b83a2a'); }
+  fill(c, circ(505, 178, 1.8), INK);
   gauge(c, 470, 100, 24, on('needle') ? 0.55 : -1.9, true);
   gauge(c, 540, 108, 17, -0.6, false);
   text(c, 'ATMOSPHERES', 470, 112, 4.2, INK);
@@ -162,6 +188,9 @@ function gauges(c, on) {
 function helmet(c, on) {
   paint(c, rect(486, 276, 28, 64), '#2a3a40', 1, 1);
   paint(c, rect(478, 270, 44, 8), '#3a4a50', 1, 1);
+  paint(c, rect(489, 293, 22, 18), '#e8dcb8', 1, 0.7);
+  text(c, 'Nº', 495, 303, 6, INK);
+  text(c, on('number') ? '7' : '3', 504, 302.5, 13, INK, 'center', 'bold');
   paint(c, poly(468, 254, 532, 254, 542, 272, 458, 272), BRASS, 1, 1.1);
   for (let x = 466; x <= 534; x += 10) fill(c, circ(x, 266, 1.6), '#6a4a18');
   fill(c, circ(500, 230, 28), radial(c, 490, 218, 2, 32, ['#fff2c0', BRASS, '#6a4416']));

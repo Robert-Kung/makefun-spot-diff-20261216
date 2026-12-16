@@ -133,3 +133,55 @@ export function plateMark(c, left, right) {
   text(c, left, 14, 420, 11, '#3a2c22', 'left', 'italic');
   text(c, right, 586, 420, 10, '#5a4634', 'right');
 }
+
+// ---- museum finish: graded glazes, stipple, water shimmer, lamplight and the plate vignette ----
+// Every helper draws from its own seed or fixed geometry, never from what is forged.
+/** A graded watercolour glaze laid like `wash`, with fibre-fine pigment granulation in its body. */
+export function washGrad(c, p, grad, a = 0.6) {
+  wash(c, p, grad, a);
+  c.save(); trace(c, p); c.clip();
+  const r = rng(4219);
+  c.beginPath();
+  for (let i = 0; i < 320; i++) { const x = r() * W, y = r() * H; c.moveTo(x, y); c.lineTo(x + 2 + r() * 3, y + r() - 0.5); }
+  c.globalAlpha = a * 0.14; c.strokeStyle = '#5a3a1e'; c.lineWidth = 0.5; c.stroke(); c.restore();
+}
+/** Engraver's stipple: n fine dots seeded inside shape p, gathering toward its lower right. */
+export function stippleShadow(c, p, seed, n, color = INK, a = 0.3) {
+  const P = new Path2D(), m = c.getTransform(), r = rng(seed);
+  p(P);
+  const inside = (x, y) => c.isPointInPath(P, m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f);
+  let x0 = W, y0 = H, x1 = 0, y1 = 0;
+  for (let y = 0; y <= H; y += 8) for (let x = 0; x <= W; x += 8) if (inside(x, y)) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  c.beginPath();
+  for (let i = 0, t = 0; i < n && t < n * 8; t++) {
+    const x = x0 - 8 + r() ** 0.7 * (x1 - x0 + 16), y = y0 - 8 + r() ** 0.7 * (y1 - y0 + 16), s = 0.3 + r() * 0.4;
+    if (inside(x, y)) { c.moveTo(x + s, y); c.arc(x, y, s, 0, TAU); i++; }
+  }
+  c.globalAlpha = a; c.fillStyle = color; c.fill(); c.globalAlpha = 1;
+}
+/** Broken horizontal glints on water or glass, thicker and longer toward the viewer. */
+export function waterShimmer(c, x, y, w, h, seed, color = '#eef8f2') {
+  const r = rng(seed);
+  for (const a of [0.16, 0.3, 0.5]) {
+    c.beginPath();
+    for (let i = 0; i < h / 2.5; i++) {
+      const t = r(), yy = y + t * h, xx = x + r() * w, l = (3 + r() * 13) * (0.5 + t);
+      c.moveTo(xx, yy); c.quadraticCurveTo(xx + l / 2, yy - 0.9, xx + l, yy);
+    }
+    c.globalAlpha = a; c.strokeStyle = color; c.lineWidth = 0.4 + a * 1.4; c.stroke();
+  }
+  c.globalAlpha = 1;
+}
+/** Candle- or lamplit opening: a warm halo bloomed onto the scene around a hot pale core. */
+export function windowGlow(c, x, y, r, color = '#ffc45a') {
+  c.globalCompositeOperation = 'screen';
+  glow(c, x, y, r, color, 0.55);
+  glow(c, x, y, r * 0.4, '#fff4d6', 0.55);
+  c.globalCompositeOperation = 'source-over';
+}
+/** The plate's own depth: inked edges darkened toward the plate mark and three fine border rules. */
+export function engravedVignette(c) {
+  const [x, y, w, h] = INNER;
+  fill(c, rect(x, y, w, h), radial(c, W / 2, H / 2 - 10, 180, 370, ['rgba(60,38,20,0)', 'rgba(60,38,20,0.24)']));
+  for (let i = 0; i < 3; i++) ink(c, rect(x + 2.5 + i * 2.2, y + 2.5 + i * 2.2, w - 5 - i * 4.4, h - 5 - i * 4.4), 0.45, INK, 0.3 - i * 0.08);
+}

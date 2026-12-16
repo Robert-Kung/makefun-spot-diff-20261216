@@ -1,18 +1,23 @@
 // Plate I — Venetian Canal Belltower: cobalt dusk, an ochre palazzo, a brick campanile, a stone
 // bridge and a gondola over a canal full of broken reflections.
-import { W, H, TAU, INK, rng, rect, ell, circ, poly, path, arch, shape, fill, ink, wash, paint, linear, glow, hatch, shade, sparkle } from './brush.js';
+import { W, H, TAU, INK, rng, rect, ell, circ, poly, path, arch, shape, fill, ink, wash, paint, linear, glow, hatch, shade, sparkle,
+  washGrad, stippleShadow, waterShimmer, windowGlow } from './brush.js';
 
 export const caption = ['Pl. I — The Campanile at Dusk, Cannaregio', 'Archive Nº 1771-V'];
 export const diffs = [
-  { id: 'clock', x: 455, y: 128, r: 18, note: 'Clock hands shifted 35 min ahead' },
-  { id: 'reflection', x: 60, y: 322, r: 22, note: "Lantern's reflection missing from the canal" },
-  { id: 'chimney', x: 240, y: 90, r: 19, note: 'Extra funnel chimney on the palazzo roof' },
-  { id: 'pennant', x: 412, y: 318, r: 16, note: 'Gondola pennant dyed green, not red' },
-  { id: 'mullion', x: 120, y: 172, r: 18, note: 'Arched window lost its stone mullion' },
-  { id: 'pigeon', x: 446, y: 183, r: 15, note: 'A pigeon perches on the belltower ledge' },
-  { id: 'keystone', x: 548, y: 245, r: 15, note: 'Bridge keystone recut with a diamond boss' },
-  { id: 'oar', x: 337, y: 343, r: 30, note: "The gondolier's oar is missing" },
-  { id: 'moon', x: 99, y: 55, r: 20, note: 'Moon waxes to a crescent — wrong night' },
+  { id: 'clock', x: 455, y: 128, r: 18, note: 'Clock hands shifted 35 min ahead', forger: 'clockwright', spectrum: 'raking' },
+  { id: 'reflection', x: 60, y: 322, r: 22, note: "Lantern's reflection missing from the canal", forger: 'reflectionist', spectrum: 'uv' },
+  { id: 'chimney', x: 240, y: 90, r: 21, note: 'Extra funnel chimney on the palazzo roof', forger: 'calligrapher', spectrum: 'raking' },
+  { id: 'pennant', x: 412, y: 318, r: 16, note: 'Gondola pennant dyed green, not red', forger: 'calligrapher', spectrum: 'daylight' },
+  { id: 'mullion', x: 120, y: 172, r: 20, note: 'Arched window lost its stone mullion', forger: 'calligrapher', spectrum: 'raking' },
+  { id: 'pigeon', x: 446, y: 183, r: 15, note: 'A pigeon perches on the belltower ledge', forger: 'botanist', spectrum: 'daylight' },
+  { id: 'keystone', x: 548, y: 245, r: 15, note: 'Bridge keystone recut with a diamond boss', forger: 'calligrapher', spectrum: 'raking' },
+  { id: 'oar', x: 336, y: 345, r: 42, note: "The gondolier's oar is missing", forger: 'clockwright', spectrum: 'daylight' },
+  { id: 'moon', x: 99, y: 55, r: 20, note: 'Moon waxes to a crescent — wrong night', forger: 'reflectionist', spectrum: 'uv' },
+  { id: 'window', x: 39, y: 169, r: 18, note: 'A dark window now glows with candlelight', forger: 'reflectionist', spectrum: 'uv' },
+  { id: 'bell', x: 455, y: 74, r: 13, note: 'The great bell is gone from the belfry', forger: 'clockwright', spectrum: 'raking' },
+  { id: 'geranium', x: 170, y: 189, r: 15, note: 'Geranium box blooms under a bare sill', forger: 'botanist', spectrum: 'daylight' },
+  { id: 'crest', x: 268, y: 170, r: 14, note: 'Palazzo crest recut: cross becomes three bezants', forger: 'calligrapher', spectrum: 'uv' },
 ];
 
 const OCHRE = '#d9a24a', BRICK = '#b4553d', STONE = '#d4c4a2', WATER = 268;
@@ -68,9 +73,15 @@ function palazzo(c, on) {
   paint(c, body, OCHRE, 0.85, 1.1);
   hatch(c, body, 0.9, 5, 0.12);
   hatch(c, rect(14, 238, 272, 32), 0, 3, 0.22);
+  washGrad(c, body, linear(c, 0, 128, 0, 270, ['#f6d08a', '#c98a3a', '#8a5a2a']), 0.35);
   wash(c, rect(250, 128, 36, 142), '#8a5a2a', 0.25);
-  paint(c, poly(8, 122, 34, 104, 266, 104, 292, 122), '#b4553b', 0.85, 1);
-  hatch(c, poly(8, 122, 34, 104, 266, 104, 292, 122), -0.15, 3, 0.3);
+  stippleShadow(c, rect(252, 134, 34, 136), 101, 200, '#4a2a12', 0.25);
+  const roof = poly(8, 122, 34, 104, 266, 104, 292, 122);
+  paint(c, roof, '#b4553b', 0.85, 1);
+  c.save(); c.beginPath(); roof(c); c.clip();
+  ink(c, shape((k) => { for (let y = 107, row = 0; y < 124; y += 4.5, row++) for (let x = (row % 2) * 3; x < 300; x += 6) { k.moveTo(x, y); k.arc(x + 3, y, 3, Math.PI, 0, true); } }), 0.6, '#5a2418', 0.55);
+  c.restore();
+  hatch(c, roof, -0.15, 3, 0.22);
   chimney(c, 70); chimney(c, 176);
   if (on('chimney')) chimney(c, 240);
   paint(c, rect(10, 122, 280, 8), '#e9c98e', 0.95, 1);
@@ -78,8 +89,15 @@ function palazzo(c, on) {
   // piano nobile: arched windows, two lit from within
   for (const x of [30, 66, 160, 196, 232]) {
     paint(c, arch(x, 148, 18, 38), '#3a2a26', 0.9, 1);
-    if (x === 66 || x === 196) wash(c, arch(x + 3, 154, 12, 30), '#f2b85c', 0.55);
+    if (x === 66 || x === 196 || (x === 30 && on('window'))) wash(c, arch(x + 3, 154, 12, 30), '#f2b85c', 0.55);
     paint(c, rect(x - 3, 186, 24, 3), '#efd7a8', 1, 0.7);
+  }
+  windowGlow(c, 75, 169, 20); windowGlow(c, 205, 169, 20);
+  if (on('window')) windowGlow(c, 39, 170, 12);
+  if (on('geranium')) {
+    paint(c, rect(158, 189, 24, 6), '#a8493a', 1, 0.8);
+    for (let i = 0; i < 6; i++) fill(c, ell(161 + i * 3.6, 187, 2.6, 1.6, i), '#4f7a3a');
+    for (const x of [162, 168, 174, 179]) { fill(c, circ(x, 184.5, 2.4), '#d8322a'); fill(c, circ(x - 0.6, 184, 0.8), '#ff9a7a'); }
   }
   paint(c, arch(102, 144, 36, 46), '#3a2a26', 0.9, 1.1);
   wash(c, arch(105, 150, 30, 38), '#f2b85c', 0.3);
@@ -88,6 +106,12 @@ function palazzo(c, on) {
     ink(c, shape((k) => { k.moveTo(104, 164); k.arc(111, 164, 7, Math.PI, 0); k.moveTo(122, 164); k.arc(129, 164, 7, Math.PI, 0); }), 1.1, '#efd7a8');
     ink(c, path(118.5, 158, 121.5, 158), 0.8);
   }
+  // the family crest between the last window and the shaded corner
+  const shield = shape((k) => { k.moveTo(259, 160); k.lineTo(277, 160); k.lineTo(277, 170); k.quadraticCurveTo(277, 178, 268, 182); k.quadraticCurveTo(259, 178, 259, 170); k.closePath(); });
+  paint(c, shield, '#a8322a', 1, 0.9);
+  if (on('crest')) for (const [x, y] of [[264, 166], [272, 166], [268, 174]]) paint(c, circ(x, y, 2.6), '#e8c35a', 1, 0.5);
+  else paint(c, shape((k) => { k.rect(266.5, 162, 3, 17); k.rect(261, 167.5, 14, 3); }), '#e8c35a', 1, 0.5);
+  ink(c, path(257, 157.5, 279, 157.5), 1.4);
   paint(c, rect(96, 190, 48, 5), '#efd7a8', 1, 0.8);
   for (let x = 99; x < 143; x += 4) ink(c, path(x, 195, x, 203), 0.8);
   ink(c, path(96, 203, 144, 203), 1);
@@ -104,6 +128,7 @@ function palazzo(c, on) {
   // wall lantern on its iron bracket
   ink(c, shape((k) => { k.moveTo(52, 200); k.quadraticCurveTo(60, 196, 60, 206); }), 1.2);
   glow(c, 60, 214, 26, '#ffd27a', 0.55);
+  windowGlow(c, 60, 214, 16);
   paint(c, poly(56, 207, 64, 207, 66, 214, 63, 222, 57, 222, 54, 214), '#f7cd6c', 1, 0.9);
   // mooring poles
   for (const x of [168, 186]) {
@@ -118,8 +143,12 @@ function palazzo(c, on) {
 function tower(c, on) {
   const shaft = rect(430, 96, 50, 174);
   paint(c, shaft, BRICK, 0.88, 1.1);
-  hatch(c, shaft, 0, 4, 0.22);
+  c.save(); c.beginPath(); shaft(c); c.clip();
+  ink(c, shape((k) => { for (let y = 100, row = 0; y < 270; y += 5, row++) { k.moveTo(430, y); k.lineTo(480, y); for (let x = 432 + (row % 2) * 4; x < 480; x += 8) { k.moveTo(x, y); k.lineTo(x, y + 5); } } }), 0.5, '#4a1a10', 0.35);
+  c.restore();
+  hatch(c, shaft, 0.9, 3, 0.12);
   wash(c, rect(468, 96, 12, 174), '#5a2418', 0.35);
+  stippleShadow(c, rect(466, 100, 14, 168), 103, 160, '#2a0e08', 0.35);
   for (const x of [430, 474]) ink(c, path(x + 3, 100, x + 3, 268), 0.6, '#f0d6b8', 0.6);
   paint(c, rect(426, 94, 58, 6), STONE, 1, 0.9);
   paint(c, rect(426, 190, 58, 5), STONE, 1, 0.9);
@@ -139,7 +168,11 @@ function tower(c, on) {
   // belfry and spire
   paint(c, rect(432, 52, 46, 42), '#dccaa6', 0.95, 1);
   for (const x of [436, 450, 464]) paint(c, arch(x, 58, 10, 30), '#2c2433', 0.95, 0.8);
-  paint(c, shape((k) => { k.moveTo(451, 80); k.quadraticCurveTo(455, 68, 459, 80); k.closePath(); }), '#c99a3a', 1, 0.6);
+  if (!on('bell')) {
+    paint(c, shape((k) => { k.moveTo(450, 83); k.quadraticCurveTo(450, 67, 455, 66); k.quadraticCurveTo(460, 67, 460, 83); k.closePath(); }), '#d9a640', 1, 0.7);
+    ink(c, path(452.5, 71, 452.5, 81), 0.9, '#fff0b0', 0.8);
+    fill(c, circ(455, 85, 1.8), INK);
+  }
   paint(c, rect(426, 46, 58, 7), STONE, 1, 1);
   paint(c, poly(428, 46, 455, 18, 482, 46), '#6f9c87', 0.9, 1);
   hatch(c, poly(455, 18, 482, 46, 455, 46), 0.4, 2.5, 0.35);
@@ -199,6 +232,8 @@ function canal(c, on) {
     c.moveTo(x, y); c.lineTo(x + l, y);
   }
   c.globalAlpha = 0.35; c.strokeStyle = '#0c2a33'; c.stroke(); c.globalAlpha = 1;
+  waterShimmer(c, 90, WATER + 3, 510, 132, 912);
+  for (let i = 0; i < 6; i++) ink(c, path(199 + (i % 2) * 3, 284 + i * 7, 211 + (i % 2) * 3 - i, 284 + i * 7), 1.6, '#ffd98a', 0.6 - i * 0.07);
   if (!on('reflection')) {
     glow(c, 60, 324, 24, '#ffd27a', 0.35);
     for (let i = 0; i < 7; i++) {

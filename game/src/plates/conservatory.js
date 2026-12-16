@@ -1,18 +1,23 @@
 // Plate V — Victorian Botanical Conservatory: an emerald glasshouse of arched ironwork over
 // palms, ferns and an orchid stand, with a specimen table, a sundial and a watering can.
-import { W, H, TAU, INK, rng, rect, ell, circ, poly, path, shape, fill, ink, wash, paint, linear, radial, glow, hatch, shade, text } from './brush.js';
+import { W, H, TAU, INK, rng, rect, ell, circ, poly, path, shape, fill, ink, wash, paint, linear, radial, glow, hatch, shade, text,
+  sparkle, washGrad, stippleShadow, windowGlow } from './brush.js';
 
 export const caption = ['Pl. V — The Palm Stove at Kew Green, from the gallery', 'Archive Nº 1863-B'];
 export const diffs = [
-  { id: 'petals', x: 372, y: 170, r: 18, note: 'Orchid bloom grew a sixth petal' },
-  { id: 'strut', x: 190, y: 151, r: 19, note: 'A glazing bar is missing from the roof' },
-  { id: 'wing', x: 300, y: 90, r: 17, note: 'Butterfly wings repainted with eyespots' },
-  { id: 'frond', x: 59, y: 292, r: 20, note: 'An extra fern frond has unfurled' },
-  { id: 'spout', x: 215, y: 337, r: 21, note: 'Watering-can spout tipped downward' },
-  { id: 'label', x: 500, y: 245, r: 14, note: "A specimen jar's label is missing" },
-  { id: 'rim', x: 520, y: 347, r: 20, note: 'Aloe pot rim stripe painted indigo' },
-  { id: 'beetle', x: 580, y: 269, r: 12, note: 'A jewel beetle crawls on the table' },
-  { id: 'shadow', x: 404, y: 341, r: 16, note: 'Sundial shadow points to the wrong hour' },
+  { id: 'petals', x: 372, y: 170, r: 18, note: 'Orchid bloom grew a sixth petal', forger: 'botanist', spectrum: 'daylight' },
+  { id: 'strut', x: 190, y: 151, r: 19, note: 'A glazing bar is missing from the roof', forger: 'calligrapher', spectrum: 'raking' },
+  { id: 'wing', x: 300, y: 90, r: 17, note: 'Butterfly wings repainted with eyespots', forger: 'botanist', spectrum: 'uv' },
+  { id: 'frond', x: 60, y: 293, r: 28, note: 'An extra fern frond has unfurled', forger: 'botanist', spectrum: 'daylight' },
+  { id: 'spout', x: 215, y: 337, r: 22, note: 'Watering-can spout tipped downward', forger: 'clockwright', spectrum: 'raking' },
+  { id: 'label', x: 500, y: 245, r: 14, note: "A specimen jar's label is missing", forger: 'calligrapher', spectrum: 'uv' },
+  { id: 'rim', x: 520, y: 347, r: 20, note: 'Aloe pot rim stripe painted indigo', forger: 'calligrapher', spectrum: 'uv' },
+  { id: 'beetle', x: 580, y: 269, r: 12, note: 'A jewel beetle crawls on the table', forger: 'botanist', spectrum: 'daylight' },
+  { id: 'shadow', x: 404, y: 341, r: 16, note: 'Sundial shadow points to the wrong hour', forger: 'reflectionist', spectrum: 'raking' },
+  { id: 'finch', x: 170, y: 236, r: 17, note: 'A goldfinch flits beneath the palm', forger: 'botanist', spectrum: 'daylight' },
+  { id: 'flare', x: 420, y: 70, r: 14, note: 'A false sun-flare glints on the dome glass', forger: 'reflectionist', spectrum: 'uv' },
+  { id: 'hygrometer', x: 34, y: 160, r: 13, note: 'Hygrometer needle swung from Humid to Dry', forger: 'clockwright', spectrum: 'raking' },
+  { id: 'shears', x: 464, y: 384, r: 20, note: 'Pruning shears lie open, not closed', forger: 'clockwright', spectrum: 'raking' },
 ];
 
 const IRON = '#e8efe4', JADE = '#3f8a68', LEAF = '#2f6a44', CLAY = '#c4663e';
@@ -22,7 +27,8 @@ export function draw(c, on) {
   glasshouse(c, on);
   palm(c);
   basket(c);
-  floor(c);
+  floor(c, on);
+  beams(c);
   table(c, on);
   orchid(c, on);
   butterfly(c, on);
@@ -41,7 +47,15 @@ function glasshouse(c, on) {
   fill(c, rect(0, 0, W, CY), '#2f5a48');
   for (const [x, y] of [[30, 40], [570, 40], [60, 110], [540, 110]]) { ink(c, circ(x, y, 14), 2, IRON); ink(c, circ(x, y, 6), 1.2, IRON); }
   hatch(c, rect(0, 0, W, CY), 0.8, 4, 0.2);
+  windowGlow(c, 40, 14, 110, '#fff2c0');
   c.restore();
+  // brass hygrometer on the left spandrel
+  fill(c, circ(34, 160, 11), '#f2ead4'); ink(c, circ(34, 160, 11), 2.4, '#c9a24a'); ink(c, circ(34, 160, 12.5), 0.6);
+  ink(c, shape((k) => k.arc(34, 160, 7.5, 3.6, 5.8)), 2, '#4f8ac8', 0.8);
+  const hy = on('hygrometer') ? -0.6 : -2.55;
+  ink(c, path(34, 160, 34 + Math.cos(hy) * 9, 160 + Math.sin(hy) * 9), 1.7);
+  fill(c, circ(34, 160, 1.5), INK);
+  if (on('flare')) { windowGlow(c, 420, 70, 13, '#fff6c8'); sparkle(c, 420, 70, 9, '#fffef4'); sparkle(c, 420, 70, 4, '#fff8d0'); }
   // ribs and glazing bars
   for (let i = 0; i <= 20; i++) {
     const a = Math.PI + (i / 20) * Math.PI, major = i % 2 === 0;
@@ -79,9 +93,17 @@ function frond(c, x, y, len, ang, col = LEAF, w = 1) {
 }
 const curveOf = (x, y, mx, my, ex, ey) => shape((k) => { k.moveTo(x, y); k.quadraticCurveTo(mx, my, ex, ey); });
 
+/** Sunlight falling through the glass in long graded shafts. */
+function beams(c) {
+  for (const [x, w] of [[70, 34], [150, 22], [222, 40]]) {
+    washGrad(c, poly(x, 0, x + w, 0, x + w + 260, CY + 80, x + 230, CY + 80), linear(c, 0, 0, 0, CY + 80, ['rgba(255,250,214,0.55)', 'rgba(255,250,214,0)']), 0.4);
+  }
+}
+
 function palm(c) {
   paint(c, shape((k) => { k.moveTo(242, 330); k.quadraticCurveTo(232, 250, 246, 176); k.lineTo(256, 176); k.quadraticCurveTo(246, 250, 258, 330); k.closePath(); }), '#8a6a42', 1, 1);
   for (let y = 186; y < 330; y += 8) ink(c, path(240 + (y - 176) * 0.02, y, 256, y + 3), 0.7);
+  stippleShadow(c, rect(249, 180, 9, 150), 251, 110, '#2a1a0a', 0.35);
   for (const a of [-2.9, -2.5, -2.05, -1.6, -1.15, -0.7, -0.3]) frond(c, 251, 176, 110, a, '#3f7a4c', 1.1);
 }
 
@@ -97,7 +119,7 @@ function basket(c) {
   }
 }
 
-function floor(c) {
+function floor(c, on) {
   fill(c, rect(0, CY, W, 80), '#d8c8a8');
   for (let row = 0; row < 5; row++) {
     const y = CY + row * 16;
@@ -108,6 +130,15 @@ function floor(c) {
   }
   hatch(c, rect(0, CY, W, 80), 0.15, 3, 0.15);
   ink(c, path(0, CY, W, CY), 1.2);
+  // pruning shears dropped on the tiles: blades and handles hinge on one rivet
+  const sh = on('shears') ? 0.32 : 0.04;
+  for (const s of [-1, 1]) {
+    const a = -0.1 + s * sh;
+    ink(c, path(462, 384, 462 + Math.cos(a) * 19, 384 + Math.sin(a) * 19), 2.4, '#a8acb4');
+    ink(c, path(462, 384, 462 + Math.cos(a) * 19, 384 + Math.sin(a) * 19), 0.5);
+    ink(c, circ(462 - Math.cos(a) * 11, 384 - Math.sin(a) * 11, 3.4), 1.8, '#a8322a');
+  }
+  fill(c, circ(462, 384, 1.4), INK);
 }
 
 function table(c, on) {
@@ -127,6 +158,14 @@ function table(c, on) {
       c.font = `italic 4.6px ${"Georgia, serif"}`; c.fillStyle = INK; c.textAlign = 'center'; c.fillText(name, x, 247);
     }
   }
+  if (on('finch')) {
+    paint(c, ell(170, 237, 7, 4.5, -0.2), '#e8c838', 1, 0.7);
+    paint(c, poly(165, 235, 158, 229, 172, 236), '#2a2a2a', 1, 0.5);
+    paint(c, poly(164, 238, 156, 242, 164, 240), '#2a2a2a', 1, 0.5);
+    paint(c, circ(177, 233, 3.4), '#c4372b', 1, 0.6);
+    fill(c, poly(180, 232, 184, 233, 180, 234.5), '#e8d8b0');
+    fill(c, circ(178, 232.4, 0.7), INK);
+  }
   if (on('beetle')) {
     paint(c, ell(580, 269, 4.5, 3.2), '#2a8a6a', 1, 0.7);
     fill(c, ell(578.5, 268, 1.5, 1), '#bff0d8', 0.8);
@@ -140,7 +179,11 @@ function orchid(c, on) {
   paint(c, rect(338, 272, 44, 5), '#6a4428', 1, 0.9);
   paint(c, poly(346, 248, 374, 248, 370, 272, 350, 272), '#f2f2f4', 1, 1);
   ink(c, path(348, 256, 372, 256), 2, '#2f4f9a'); ink(c, path(349, 264, 371, 264), 1, '#2f4f9a');
-  for (const [a, l] of [[-0.3, 26], [3.4, 24]]) paint(c, ell(360 + Math.cos(a) * l * 0.5, 246 + Math.sin(a) * 4, l * 0.5, 4, a), LEAF, 1, 0.8);
+  for (const [a, l] of [[-0.3, 26], [3.4, 24]]) {
+    const lx = 360 + Math.cos(a) * l * 0.5, ly = 246 + Math.sin(a) * 4;
+    paint(c, ell(lx, ly, l * 0.5, 4, a), LEAF, 1, 0.8);
+    ink(c, path(lx - Math.cos(a) * l * 0.45, ly - Math.sin(a) * l * 0.45, lx + Math.cos(a) * l * 0.45, ly + Math.sin(a) * l * 0.45), 0.5, '#bfe0a8', 0.8);
+  }
   ink(c, shape((k) => { k.moveTo(360, 246); k.quadraticCurveTo(346, 200, 360, 176); k.quadraticCurveTo(366, 168, 372, 170); }), 1.4, '#4a6a3a');
   const flower = (x, y, n, s) => {
     for (let i = 0; i < n; i++) {
@@ -208,6 +251,7 @@ function aloe(c, on) {
   for (const [a, l] of [[-2.2, 30], [-1.8, 36], [-1.4, 34], [-1.0, 28], [-2.6, 22], [-0.6, 22]]) {
     const ex = 520 + Math.cos(a) * l, ey = 344 + Math.sin(a) * l;
     paint(c, poly(520 - 4, 344, ex, ey, 520 + 4, 344), '#5a9a6a', 1, 0.7);
+    ink(c, path(520, 344, 520 + Math.cos(a) * l * 0.85, 344 + Math.sin(a) * l * 0.85), 0.5, '#d8f0c0', 0.7);
   }
   paint(c, poly(504, 350, 536, 350, 531, 384, 509, 384), CLAY, 1, 1.1);
   shade(c, poly(522, 350, 536, 350, 531, 384, 522, 384), 0.25, 3);
