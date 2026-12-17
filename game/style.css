@@ -11,7 +11,7 @@
   --gilt: #f1d49a;
   --sans: Arial, Helvetica, sans-serif;
   --mono: 'Courier New', monospace;
-  --art-w: min(calc((100vw - 44px) / 2 - 10px), calc((100dvh - 202px) * 25 / 18));
+  --art-w: min(calc((100vw - 48px) / 2 - 10px), calc((100dvh - 202px) * 25 / 18));
 }
 
 * { box-sizing: border-box; }
@@ -198,7 +198,7 @@ kbd {
   grid-template-columns: auto auto;
   align-content: center;
   justify-content: center;
-  column-gap: 12px;
+  column-gap: 14px;
   row-gap: 8px;
   padding: 10px;
   min-height: 0;
@@ -220,6 +220,7 @@ kbd {
   font: bold 10px/20px var(--sans);
   letter-spacing: 1.8px;
   color: var(--vermilion);
+  pointer-events: none;
 }
 
 .panel-label span { color: var(--navy); }
@@ -234,6 +235,7 @@ kbd {
   font: bold 9px var(--sans);
   letter-spacing: 1px;
   transform: rotate(-4deg);
+  pointer-events: none;
 }
 
 .panel-stamp.verified { border: 1px solid #59658a; color: #59658a; opacity: .85; }
@@ -491,9 +493,10 @@ kbd {
   min-height: 20px;
   margin: 6px 0;
   text-align: center;
-  font: bold 15px var(--sans);
+  font: 900 16px var(--sans);
   letter-spacing: 1.3px;
-  color: var(--vermilion);
+  color: #b8241a;
+  text-shadow: 0 0 1px #b8241a;
   transform: rotate(-3deg);
 }
 
@@ -528,13 +531,13 @@ kbd {
 .atlas-strip span {
   flex: 1;
   padding: 3px 2px;
-  border: 1px solid #b9a984;
+  border: 1px solid #8d7d5c;
   text-align: center;
-  font: bold 12px var(--sans);
-  color: #756b5c;
+  font: bold 13px var(--sans);
+  color: #4a3f31;
 }
 
-.atlas-strip span.current { border-color: var(--vermilion); color: var(--vermilion); }
+.atlas-strip span.current { border: 2px solid var(--vermilion); color: #b8241a; }
 
 .clue-checklist { margin: 4px 0 10px; padding: 0; list-style: none; font-size: 11px; }
 .clue-checklist li { margin: 2px 0; }
