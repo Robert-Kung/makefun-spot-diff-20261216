@@ -1,13 +1,12 @@
-// Engraver's brushes shared by every plate: cotton paper, layered watercolour washes, copperplate
-// hatching and ink line. Each stroke is placed by its own arguments (no shared random stream), so
-// an ARCHIVE plate and its EXHIBIT twin match pixel for pixel except where a forgery is painted.
+// Engraver's brushes shared by every plate. No shared random stream, so ARCHIVE and EXHIBIT
+// match pixel for pixel except where a forgery is painted.
 export const W = 600;
 export const H = 432;
 export const INK = '#2b1f19';
 export const TAU = Math.PI * 2;
 export const SERIF = "Georgia, C059, 'Nimbus Roman', 'Liberation Serif', serif";
 
-/** A small deterministic xorshift stream for patterns that must repeat exactly on both plates. */
+/** A deterministic xorshift stream. */
 export function rng(seed) {
   let s = (seed >>> 0) || 0x9e3779b9;
   return () => {
@@ -32,15 +31,12 @@ export const path = (...p) => (c) => {
   c.moveTo(p[0], p[1]);
   for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]);
 };
-/** Window or doorway: straight jambs under a round head. (x, y) is the top of the head. */
+/** Round-headed window or doorway; (x, y) is the top of the head. */
 export const arch = (x, y, w, h) => (c) => {
   const r = w / 2;
   c.moveTo(x, y + h); c.lineTo(x, y + r); c.arc(x + r, y + r, r, Math.PI, 0); c.lineTo(x + w, y + h); c.closePath();
 };
-export const curve = (x0, y0, cx, cy, x1, y1) => (c) => { c.moveTo(x0, y0); c.quadraticCurveTo(cx, cy, x1, y1); };
-export const bez = (x0, y0, ax, ay, bx, by, x1, y1) => (c) => { c.moveTo(x0, y0); c.bezierCurveTo(ax, ay, bx, by, x1, y1); };
-export const many = (...ps) => (c) => ps.forEach((p) => p(c));
-/** Free-form path from a callback (moveTo/lineTo/quadraticCurveTo on the context). */
+/** Free-form path from a callback on the context. */
 export const shape = (fn) => fn;
 
 function trace(c, p) { c.beginPath(); p(c); }
@@ -54,7 +50,7 @@ export function ink(c, p, w = 1.1, color = INK, a = 1) {
   trace(c, p); c.stroke(); c.globalAlpha = 1;
 }
 const GLAZES = [[0, 0], [0.9, -0.6], [-0.7, 0.8]];
-/** Watercolour: three offset translucent glazes, then pigment pooled along the edge. */
+/** Watercolour: three offset glazes, pigment pooled at the edge. */
 export function wash(c, p, color, a = 0.6) {
   for (const [dx, dy] of GLAZES) { c.save(); c.translate(dx, dy); fill(c, p, color, a * 0.45); c.restore(); }
   ink(c, p, 1.5, color, a * 0.4);
@@ -134,9 +130,8 @@ export function plateMark(c, left, right) {
   text(c, right, 586, 420, 10, '#5a4634', 'right');
 }
 
-// ---- museum finish: graded glazes, stipple, water shimmer, lamplight and the plate vignette ----
-// Every helper draws from its own seed or fixed geometry, never from what is forged.
-/** A graded watercolour glaze laid like `wash`, with fibre-fine pigment granulation in its body. */
+// ---- museum finish: each helper uses its own seed or fixed geometry ----
+/** A graded `wash` with fine pigment granulation. */
 export function washGrad(c, p, grad, a = 0.6) {
   wash(c, p, grad, a);
   c.save(); trace(c, p); c.clip();
@@ -145,7 +140,7 @@ export function washGrad(c, p, grad, a = 0.6) {
   for (let i = 0; i < 320; i++) { const x = r() * W, y = r() * H; c.moveTo(x, y); c.lineTo(x + 2 + r() * 3, y + r() - 0.5); }
   c.globalAlpha = a * 0.14; c.strokeStyle = '#5a3a1e'; c.lineWidth = 0.5; c.stroke(); c.restore();
 }
-/** Engraver's stipple: n fine dots seeded inside shape p, gathering toward its lower right. */
+/** n stipple dots seeded inside shape p. */
 export function stippleShadow(c, p, seed, n, color = INK, a = 0.3) {
   const P = new Path2D(), m = c.getTransform(), r = rng(seed);
   p(P);
@@ -159,7 +154,7 @@ export function stippleShadow(c, p, seed, n, color = INK, a = 0.3) {
   }
   c.globalAlpha = a; c.fillStyle = color; c.fill(); c.globalAlpha = 1;
 }
-/** Broken horizontal glints on water or glass, thicker and longer toward the viewer. */
+/** Broken horizontal glints on water or glass. */
 export function waterShimmer(c, x, y, w, h, seed, color = '#eef8f2') {
   const r = rng(seed);
   for (const a of [0.16, 0.3, 0.5]) {
@@ -172,14 +167,16 @@ export function waterShimmer(c, x, y, w, h, seed, color = '#eef8f2') {
   }
   c.globalAlpha = 1;
 }
-/** Candle- or lamplit opening: a warm halo bloomed onto the scene around a hot pale core. */
+/** True when (x, y) lies `pad` clear of every diff's hit circle. */
+export const clearOf = (diffs, x, y, pad = 6) => diffs.every((d) => Math.hypot(x - d.x, y - d.y) > d.r + pad);
+/** A warm halo around a hot pale core. */
 export function windowGlow(c, x, y, r, color = '#ffc45a') {
   c.globalCompositeOperation = 'screen';
   glow(c, x, y, r, color, 0.55);
   glow(c, x, y, r * 0.4, '#fff4d6', 0.55);
   c.globalCompositeOperation = 'source-over';
 }
-/** The plate's own depth: inked edges darkened toward the plate mark and three fine border rules. */
+/** Darkened plate edges and three fine border rules. */
 export function engravedVignette(c) {
   const [x, y, w, h] = INNER;
   fill(c, rect(x, y, w, h), radial(c, W / 2, H / 2 - 10, 180, 370, ['rgba(60,38,20,0)', 'rgba(60,38,20,0.24)']));

@@ -1,23 +1,22 @@
-// Plate VI — Deep-Sea Diving-Bell Museum: an abyssal teal gallery around a riveted brass bell,
-// with pressure gauges, a diver's helmet, a squid in spirit, lanternfish and an anchor.
+// Plate VI — Deep-Sea Diving-Bell Museum.
 import { W, H, TAU, INK, rng, rect, ell, circ, poly, path, shape, fill, ink, wash, paint, linear, radial, glow, hatch, shade, text,
   sparkle, washGrad, stippleShadow, waterShimmer, windowGlow } from './brush.js';
 
 export const caption = ['Pl. VI — The Bathysphere Gallery, Hall of the Abyss', 'Archive Nº 1898-D'];
 export const diffs = [
-  { id: 'needle', x: 474, y: 96, r: 20, note: 'Pressure gauge needle reads far too deep', forger: 'clockwright', spectrum: 'raking' },
-  { id: 'rivet', x: 328, y: 262, r: 11, note: 'A brass rivet is missing from the band', forger: 'clockwright', spectrum: 'raking' },
-  { id: 'bubble', x: 345, y: 187, r: 12, note: 'An extra air bubble behind the porthole', forger: 'reflectionist', spectrum: 'uv' },
-  { id: 'tentacle', x: 557, y: 326, r: 18, note: 'Squid tentacle curls the wrong way', forger: 'botanist', spectrum: 'daylight' },
-  { id: 'link', x: 125, y: 186, r: 12, note: 'The anchor chain is short one link', forger: 'clockwright', spectrum: 'raking' },
-  { id: 'digit', x: 298, y: 356, r: 11, note: 'Depth plaque reads 1270, not 1240', forger: 'calligrapher', spectrum: 'uv' },
-  { id: 'glow', x: 100, y: 64, r: 14, note: 'An extra lanternfish glows in the case', forger: 'botanist', spectrum: 'uv' },
-  { id: 'grille', x: 504, y: 236, r: 13, note: 'Helmet faceplate grille lost a bar', forger: 'clockwright', spectrum: 'raking' },
-  { id: 'rose', x: 127, y: 375, r: 16, note: 'Compass rose missing its north-east point', forger: 'calligrapher', spectrum: 'daylight' },
-  { id: 'valve', x: 505, y: 178, r: 12, note: 'Valve wheel recast in brass with six spokes', forger: 'clockwright', spectrum: 'daylight' },
-  { id: 'lantern', x: 170, y: 262, r: 16, note: 'Signal lantern burns green, not amber', forger: 'reflectionist', spectrum: 'uv' },
-  { id: 'porthole', x: 266, y: 204, r: 11, note: 'Porthole glass reflects a lamp that is not there', forger: 'reflectionist', spectrum: 'uv' },
-  { id: 'number', x: 503, y: 302, r: 11, note: 'Helmet stand stencilled Nº 7, not Nº 3', forger: 'calligrapher', spectrum: 'daylight' },
+  { id: 'needle', x: 474, y: 96, r: 20, note: 'Pressure gauge needle reads far too deep', forger: 'clockwright' },
+  { id: 'rivet', x: 328, y: 262, r: 11, note: 'A brass rivet is missing from the band', forger: 'clockwright' },
+  { id: 'bubble', x: 345, y: 187, r: 12, note: 'An extra air bubble behind the porthole', forger: 'reflectionist', uv: true },
+  { id: 'tentacle', x: 557, y: 326, r: 18, note: 'Squid tentacle curls the wrong way', forger: 'botanist' },
+  { id: 'link', x: 125, y: 186, r: 12, note: 'The anchor chain is short one link', forger: 'clockwright' },
+  { id: 'digit', x: 298, y: 356, r: 11, note: 'Depth plaque reads 1270, not 1240', forger: 'calligrapher', uv: true },
+  { id: 'glow', x: 100, y: 64, r: 14, note: 'An extra lanternfish glows in the case', forger: 'botanist', uv: true },
+  { id: 'grille', x: 504, y: 236, r: 13, note: 'Helmet faceplate grille lost a bar', forger: 'clockwright' },
+  { id: 'rose', x: 127, y: 375, r: 16, note: 'Compass rose missing its north-east point', forger: 'calligrapher' },
+  { id: 'valve', x: 505, y: 178, r: 12, note: 'Valve wheel recast in brass with six spokes', forger: 'clockwright' },
+  { id: 'lantern', x: 170, y: 262, r: 16, note: 'Signal lantern burns green, not amber', forger: 'reflectionist', uv: true },
+  { id: 'porthole', x: 266, y: 204, r: 11, note: 'Porthole glass reflects a lamp that is not there', forger: 'reflectionist', uv: true },
+  { id: 'number', x: 503, y: 302, r: 11, note: 'Helmet stand stencilled Nº 7, not Nº 3', forger: 'calligrapher' },
 ];
 
 const BRASS = '#c99a42', DEEP = '#0c2d3a', TEAL = '#1d5a64', GLASS = '#5fa8a0';
@@ -38,12 +37,11 @@ function gallery(c, on) {
   for (const x of [40, 520]) { paint(c, shape((k) => { k.moveTo(x - 30, 340); k.lineTo(x - 30, 170); k.arc(x, 170, 30, Math.PI, 0); k.lineTo(x + 30, 340); k.closePath(); }), '#0a2530', 0.7, 0.8); }
   for (const [x0, x1] of [[210, 150], [300, 300], [390, 470]]) fill(c, poly(x0 - 18, 0, x0 + 18, 0, x1 + 50, 340, x1 - 50, 340), '#bfeee6', 0.06);
   hatch(c, rect(0, 0, W, 340), 0.4, 6, 0.12, 0.6, '#9ad0c8');
-  // caustics: shafts of surface light and the rippled net they throw
+  // caustics
   for (const [x0, x1] of [[150, 60], [260, 250], [430, 560]]) washGrad(c, poly(x0 - 10, 0, x0 + 10, 0, x1 + 30, 340, x1 - 30, 340), linear(c, 0, 0, 0, 340, ['rgba(200,250,240,0.4)', 'rgba(200,250,240,0)']), 0.4);
   const q = rng(92);
   ink(c, shape((k) => { for (let i = 0; i < 70; i++) { const x = q() * W, y = 14 + q() * 46; k.moveTo(x, y); k.quadraticCurveTo(x + 6, y - 4 + q() * 8, x + 12 + q() * 8, y + q() * 4 - 2); } }), 0.8, '#bff4ea', 0.22);
   waterShimmer(c, 0, 342, W, 60, 93, '#9ad8cc');
-  // signal lantern on a wall bracket
   ink(c, path(150, 236, 170, 236, 170, 248), 1.4, '#8a8a80');
   const lit = on('lantern') ? '#5fe08a' : '#ffc45a';
   windowGlow(c, 170, 261, 14, lit);
@@ -53,7 +51,6 @@ function gallery(c, on) {
   paint(c, rect(162, 270, 16, 4), BRASS, 1, 0.8);
   const r = rng(91);
   for (let i = 0; i < 26; i++) { const x = r() * W, y = 20 + r() * 300, s = 1 + r() * 2.5; ink(c, circ(x, y, s), 0.6, '#cfeee8', 0.35); }
-  // ceiling chain that holds the bell
   for (let y = 12; y < 66; y += 8) ink(c, (y / 8) % 2 ? ell(300, y, 3, 5) : path(300, y - 4, 300, y + 4), 1.6, '#8a8a80');
 }
 
@@ -62,7 +59,6 @@ function floor(c, on) {
   for (let x = -40; x < W; x += 50) ink(c, path(x, 340, x - 30, 410), 0.6, '#5a9a98', 0.35);
   ink(c, path(0, 362, W, 362), 0.6, '#5a9a98', 0.3);
   ink(c, path(0, 340, W, 340), 1.2);
-  // compass rose inlay
   const cx = 110, cy = 380;
   ink(c, ell(cx, cy, 64, 21), 1.4, BRASS);
   ink(c, ell(cx, cy, 58, 19), 0.6, BRASS);
@@ -101,7 +97,6 @@ function showcase(c, on) {
 
 function anchor(c, on) {
   const col = '#5a6a6a';
-  // chain: a catenary from the wall hook to the anchor ring
   paint(c, circ(196, 138, 4), BRASS, 1, 0.8);
   for (let i = 0; i <= 14; i++) {
     if (i === 8 && on('link')) continue;
@@ -150,7 +145,6 @@ function bell(c, on) {
   const bubbles = [[332, 210, 3], [338, 202, 2.2], [334, 194, 1.6]];
   if (on('bubble')) bubbles.push([345, 186, 3.2]);
   for (const [x, y, s] of bubbles) { ink(c, circ(x, y, s), 0.8, '#e8fff8'); fill(c, circ(x - s * 0.3, y - s * 0.3, s * 0.3), '#ffffff', 0.8); }
-  // plinth and depth plaque
   paint(c, rect(222, 336, 156, 34), '#2a3a40', 1, 1.2);
   hatch(c, rect(222, 336, 156, 34), 0, 3, 0.3);
   paint(c, rect(260, 340, 80, 26), '#d8b860', 1, 1);

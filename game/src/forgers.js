@@ -1,30 +1,25 @@
-// The four master forgers, the four wings and the 24 curated folios. Each folio's culprit leaves
-// strictly more tells than any rival, so reading the tells names the forger. Fully deterministic.
+// Forgers, wings and the 24 folios; each culprit leaves strictly more tells than any rival.
 
-/** The four master forgers; `specialty` is what each one's brush gives away. */
 export const FORGERS = [
   {
-    id: 'clockwright', name: 'M. Vane — The Clockwright', monogram: 'MV',
-    accent: '#c99a42', specialty: 'Dials, gears and every moving part',
+    id: 'clockwright', name: 'M. Vane — The Clockwright', monogram: 'MV', short: 'M. Vane',
+    accent: '#c99a42', specialty: 'Dials, gears and every moving part', habit: 'alters dials & counts',
   },
   {
-    id: 'reflectionist', name: 'V. Moretti — The Reflectionist', monogram: 'VM',
-    accent: '#3f7fc4', specialty: 'Light, flame, glass and shadow',
+    id: 'reflectionist', name: 'V. Moretti — The Reflectionist', monogram: 'VM', short: 'V. Moretti',
+    accent: '#3f7fc4', specialty: 'Light, flame, glass and shadow', habit: 'twists lights & mirrors',
   },
   {
-    id: 'botanist', name: 'L. Ashworth — The Botanist', monogram: 'LA',
-    accent: '#4f8a4a', specialty: 'Flora, birds and small living things',
+    id: 'botanist', name: 'L. Ashworth — The Botanist', monogram: 'LA', short: 'L. Ashworth',
+    accent: '#4f8a4a', specialty: 'Flora, birds and small living things', habit: 'plants & trims flora',
   },
   {
-    id: 'calligrapher', name: 'K. Sato — The Calligrapher', monogram: 'KS',
-    accent: '#c4372b', specialty: 'Seals, numerals, ledgers and carved emblems',
+    id: 'calligrapher', name: 'K. Sato — The Calligrapher', monogram: 'KS', short: 'K. Sato',
+    accent: '#c4372b', specialty: 'Seals, numerals, ledgers and carved emblems', habit: 'swaps crests & marks',
   },
 ];
 
-/**
- * The four exhibition wings, easiest first. `glaze` is the light printed over both plates:
- * [colour, alpha, blend, edge shadow] — see printPlate in plates/index.js.
- */
+/** Wings, easiest first; `glaze` is [colour, alpha, blend, edge shadow]. */
 export const WINGS = [
   { id: 'grand-gallery', name: 'Wing I · Grand Gallery', light: 'Dawn Light', folios: 6, diffs: 8, time: 180, seals: 5, glaze: ['#ffdcae', 0.1, 'soft-light', 0] },
   { id: 'candlelight-vault', name: 'Wing II · Candlelight Vault', light: 'Warm Amber Chiaroscuro', folios: 6, diffs: 9, time: 150, seals: 4, glaze: ['#d08a3a', 0.16, 'multiply', 0.3] },
@@ -42,7 +37,7 @@ function hash(...parts) {
   return h >>> 0;
 }
 
-/** The rotation's preferred forger (or the next) who can out-tell every rival in `n` diffs. */
+/** The first forger in rotation who can out-tell every rival in `n` diffs. */
 function chooseCulprit(diffs, n, start) {
   const count = (id) => diffs.filter((d) => d.forger === id).length;
   for (let k = 0; k < ORDER.length; k++) {
@@ -53,7 +48,7 @@ function chooseCulprit(diffs, n, start) {
   return null;
 }
 
-/** Build the 24 folios (4 wings × 6 plates): all the culprit's tells, rivals held below them. */
+/** The 24 folios: all the culprit's tells, rivals held below them. */
 export function buildFolioCatalog(plates) {
   const folios = [];
   WINGS.forEach((wing, w) => {
@@ -80,10 +75,7 @@ export function buildFolioCatalog(plates) {
   return folios;
 }
 
-/**
- * Weigh the evidence: for the diffs found so far, each forger's count of matching tells and a
- * percentage confidence, strongest suspect first (ties keep the FORGERS order).
- */
+/** Each forger's tells among the found diffs, strongest suspect first. */
 export function analyzeSuspectTells(foundDiffs) {
   const found = [...foundDiffs];
   return FORGERS.map((f) => {
@@ -97,7 +89,7 @@ export function analyzeSuspectTells(foundDiffs) {
   }).sort((a, b) => b.score - a.score || ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 }
 
-/** Judge an accusation: the named forger and whether they are the folio's true culprit. */
+/** The accused forger and whether they are the true culprit. */
 export function unmaskMasterForger(gameCase, accusedId) {
   const forger = FORGERS.find((f) => f.id === accusedId);
   return forger ? { forger, correct: accusedId === gameCase.culprit } : null;

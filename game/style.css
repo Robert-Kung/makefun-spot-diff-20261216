@@ -1,4 +1,4 @@
-/* THE FORGER'S DOSSIER — risograph museum folio: navy header, paper stage, vermilion ink. */
+/* THE FORGER'S DOSSIER — risograph museum folio. */
 
 :root {
   --navy: #1a2b5c;
@@ -11,7 +11,7 @@
   --gilt: #f1d49a;
   --sans: Arial, Helvetica, sans-serif;
   --mono: 'Courier New', monospace;
-  --art-w: min(calc((100vw - 48px) / 2 - 10px), calc((100dvh - 202px) * 25 / 18));
+  --art-w: min(calc((100vw - 152px) / 2 - 10px), calc((100dvh - 220px) * 25 / 18));
 }
 
 * { box-sizing: border-box; }
@@ -45,13 +45,13 @@ kbd {
   height: 100dvh;
   min-height: 560px;
   display: grid;
-  grid-template-rows: 58px minmax(0, 1fr) 54px;
+  grid-template-rows: 58px minmax(0, 1fr) 70px;
   background: var(--paper);
   border: 6px solid var(--ink);
   overflow: hidden;
 }
 
-/* Top HUD: brand · progress · tools · clock */
+/* Top HUD: brand · progress · tools */
 
 .hud {
   display: flex;
@@ -89,17 +89,13 @@ kbd {
 
 .hud-brand:hover small { color: var(--gilt); text-decoration: underline; }
 
-.hud-progress { display: flex; align-items: center; gap: 16px; }
+.hud-progress { display: flex; align-items: center; gap: 20px; }
 
-.hud-remaining,
-.hud-streak { display: flex; flex-direction: column; line-height: 1; }
-
-.hud-remaining { padding-left: 10px; border-left: 3px solid var(--vermilion); }
+.hud-progress div { display: flex; flex-direction: column; line-height: 1; }
 
 .hud-progress small { font: bold 8px var(--sans); letter-spacing: 1.6px; color: #b9c3e2; margin-bottom: 3px; }
 
-.hud-remaining b { font: bold 25px var(--sans); color: #fff; white-space: nowrap; }
-.hud-streak b { font: bold 22px var(--sans); color: #f6bf4b; }
+.hud-progress b { font: bold 22px var(--sans); color: #f6bf4b; }
 
 .hud-seals { display: flex; gap: 3px; }
 
@@ -139,66 +135,15 @@ kbd {
 .hud-tools button.off { opacity: .55; }
 .hud-tools i { font-style: normal; color: var(--vermilion); }
 
-.hud-clock { display: flex; align-items: center; gap: 10px; }
-.clock-face { text-align: center; }
-
-.clock-face b { font: bold 24px var(--mono); color: #f5dfa9; letter-spacing: 1px; }
-
-.tension-bar { width: 84px; height: 5px; margin-top: 3px; background: #ffffff33; border: 1px solid #ffffff4d; }
-
-.tension-bar i { display: block; height: 100%; background: #54a879; transition: width .4s, background .4s; }
-
-.wax-candle { position: relative; width: 14px; height: 38px; margin-top: 8px; }
-
-.wax-candle::after {
-  content: '';
-  position: absolute;
-  left: -5px;
-  bottom: -3px;
-  width: 24px;
-  height: 4px;
-  border-radius: 2px;
-  background: #c39a4c;
-}
-
-.wax-candle b {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  border-radius: 4px 4px 2px 2px;
-  background: linear-gradient(90deg, #8d211b, #ef4934 42%, #a91f1a);
-  box-shadow: inset 2px 0 #ff8663;
-  transition: height .5s;
-}
-
-.wax-candle b::before {
-  content: '';
-  position: absolute;
-  left: 3px;
-  top: -15px;
-  width: 8px;
-  height: 14px;
-  background: radial-gradient(ellipse at 50% 75%, #fff5a8 0 20%, #ffb12e 43%, #e54520 72%, transparent 74%);
-  filter: drop-shadow(0 0 5px #ff8a25);
-  animation: flicker .18s infinite alternate;
-}
-
-.wax-candle .wick { position: absolute; left: 6px; top: -3px; width: 2px; height: 4px; background: #31251c; }
-
-@keyframes flicker {
-  to { transform: scale(.83, 1.16) rotate(4deg); filter: drop-shadow(0 0 8px #ff9b28); }
-}
-
-/* Stage: two plates hung side by side */
+/* Stage: two plates hung either side of the forensic spine */
 
 .stage {
   position: relative;
   display: grid;
-  grid-template-columns: auto auto;
+  grid-template-columns: auto auto auto;
   align-content: center;
   justify-content: center;
-  column-gap: 14px;
+  column-gap: 10px;
   row-gap: 8px;
   padding: 10px;
   min-height: 0;
@@ -206,14 +151,10 @@ kbd {
   overflow: hidden;
 }
 
-.panel {
-  position: relative;
-  width: calc(var(--art-w) + 10px);
-  padding: 0 5px 5px;
-  background: var(--paper-light);
-  border: 1px solid #aa8955;
-  box-shadow: 0 0 0 3px #e6d8bb, 0 0 0 5px var(--navy), 0 8px 18px #2a221d35;
-}
+.panel,
+.spine { border: 1px solid #aa8955; box-shadow: 0 0 0 3px #e6d8bb, 0 0 0 5px var(--navy), 0 8px 18px #2a221d35; }
+
+.panel { position: relative; width: calc(var(--art-w) + 10px); padding: 0 5px 5px; background: var(--paper-light); }
 
 .panel-label {
   height: 20px;
@@ -246,6 +187,78 @@ kbd {
 .art canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .art canvas:first-child { z-index: 1; cursor: crosshair; }
 .art .overlay { z-index: 2; pointer-events: none; }
+
+.spine {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 78px;
+  padding: 8px 0 10px;
+  background: linear-gradient(var(--paper-light) 0 86px, var(--brass) 86px 89px, var(--navy) 89px, var(--navy-deep));
+}
+
+#remainingCount { font: bold 32px/1 Georgia, serif; color: var(--vermilion); text-shadow: 1px 1px #f1d49a; }
+
+.spine small { font: bold 9px var(--sans); letter-spacing: 2px; color: var(--navy); }
+
+.spine-pips,
+.pips { display: flex; flex-wrap: wrap; gap: 3px; }
+
+.spine-pips { width: 58px; margin-top: 5px; justify-content: center; }
+
+.spine-pips i,
+.pips i { width: 7px; height: 7px; border: 1px solid var(--navy); border-radius: 50%; }
+
+.spine-pips i.on,
+.pips i.on { background: var(--vermilion); border-color: var(--brass); }
+
+.candle { position: relative; flex: 1; width: 20px; margin: 34px 0 12px; }
+
+.candle::after,
+#candleWax,
+#candleWax::before,
+.flame,
+.flame::after,
+.pin,
+.pin::before { content: ''; position: absolute; }
+
+.candle::after { left: -13px; bottom: -7px; width: 46px; height: 7px; border-radius: 50%; background: linear-gradient(#f1d49a, #8a6420); }
+
+#candleWax {
+  bottom: 0;
+  width: 100%;
+  border-radius: 6px 6px 2px 2px;
+  background: linear-gradient(90deg, #8d211b, #ef4934 40%, #a91f1a);
+  box-shadow: inset 3px 0 #ff8663;
+  transition: height .9s linear;
+}
+
+/* wax drips: one bead, two echoes */
+#candleWax::before { left: -2px; top: 2px; width: 5px; height: 15px; border-radius: 3px; background: #e8463a; box-shadow: 18px 7px 0 -1px #b52a20, 10px 11px 0 -1px #f05a44; }
+
+.flame {
+  left: 4px;
+  top: -27px;
+  width: 12px;
+  height: 24px;
+  border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
+  background: radial-gradient(ellipse at 50% 72%, #fffbe0 0 18%, #ffd043 40%, #f07a22 70%, #e5452000 72%);
+  filter: drop-shadow(0 0 6px #ff9a2a);
+  animation: flicker .2s infinite alternate;
+}
+
+.flame::after { inset: -22px -26px -14px; border-radius: 50%; background: radial-gradient(#ffd27a77, #ffd27a00 66%); }
+
+@keyframes flicker { to { transform: scale(.86, 1.12) rotate(3deg); filter: drop-shadow(0 0 10px #ffb03a); } }
+
+.pin { z-index: 1; left: -8px; width: 36px; height: 2px; background: linear-gradient(90deg, #f1d49a, #8a6420); transition: opacity .6s; }
+.pin::before { left: -3px; top: -2px; width: 6px; height: 6px; border-radius: 50%; background: #f1d49a; }
+.pin:nth-child(1) { bottom: 75%; }
+.pin:nth-child(2) { bottom: 50%; }
+.pin:nth-child(3) { bottom: 25%; }
+.pin.spent { opacity: .2; }
+
+#clockTime { font: bold 17px var(--mono); letter-spacing: 1px; color: var(--gilt); }
 
 .placard { grid-column: 1 / -1; margin: 0; text-align: center; font: italic 13px Georgia, serif; color: #6b5a45; }
 
@@ -280,12 +293,13 @@ kbd {
 .blink-banner.show { opacity: 1; box-shadow: 0 0 24px #5169ff; }
 
 .urgent .urgency-vignette { opacity: .6; animation: pulse .8s infinite; }
-.urgent .clock-face b { color: #ff7770; animation: pulse 1s infinite; }
-.urgent .wax-candle b { background: linear-gradient(90deg, #5d0e15, #c21d27 45%, #6d1020); }
+.urgent #clockTime,
+.urgent #remainingCount { color: #ff7770; animation: pulse 1s infinite; }
+.urgent #candleWax { background: linear-gradient(90deg, #5d0e15, #c21d27 45%, #6d1020); }
 
 @keyframes pulse { 50% { opacity: .55; } }
 
-/* Archival footer: evidence · tells · light spectrum */
+/* Archival footer: evidence · the forgers' cast · light spectrum */
 
 .archive-bar {
   display: flex;
@@ -307,17 +321,42 @@ kbd {
 
 .evidence-note { flex: 1; min-width: 0; padding-left: 10px; border-left: 4px solid var(--vermilion); }
 
-.evidence-note b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.evidence-note b {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.25;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
 
 .suspect-tells,
 .spectrum-toggle { padding-left: 14px; border-left: 1px solid var(--brass); }
 
-#suspectTells { display: flex; gap: 6px; }
+.suspect-tells { display: flex; gap: 6px; }
 
-.suspect-tell { padding: 2px 5px; border-bottom: 2px solid var(--accent); font: 10px var(--sans); color: #594b3b; }
+.forger-card {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 7px 3px 3px;
+  border: 1px solid #c9b98f;
+  border-bottom: 3px solid var(--accent);
+  border-radius: 3px;
+  background: #fffaf0;
+}
 
-.suspect-tell b { color: var(--accent); }
-.suspect-tell.lead { background: #fff9ed; box-shadow: 0 1px 4px #38241133; font-weight: bold; }
+.forger-card.lead { background: #fff1d6; box-shadow: 0 0 0 2px var(--accent), 0 2px 6px #38241140; }
+
+.forger-card svg { flex: none; width: 38px; height: 38px; }
+
+.forger-card p { margin: 0; line-height: 1.1; }
+
+.forger-card b { display: block; font-size: 11px; color: var(--navy); white-space: nowrap; }
+
+.archive-bar .forger-card small { margin: 1px 0 3px; font: italic 9px Georgia, serif; letter-spacing: 0; color: #6b5a45; white-space: nowrap; }
+
+.pips i { --navy: var(--accent); }
 
 .spectrum-toggle div { display: flex; }
 
@@ -338,25 +377,24 @@ kbd {
 .spectrum-toggle button[data-spectrum='UV'].selected { background: #3b2a8a; color: #c9f6ff; }
 .spectrum-toggle button[data-spectrum='RAKE'].selected { background: #8a6420; color: #fff3cf; }
 
-.key-legend { font: 10px var(--sans); color: #66584a; white-space: nowrap; }
-.key-legend b { color: var(--vermilion); }
+.bar-keys { display: flex; flex-direction: column; gap: 4px; }
 
-.archive-bar > button {
-  padding: 8px 11px;
+.bar-keys button {
+  padding: 5px 9px;
   border: 1px solid #c9b98f;
   background: var(--paper);
   color: var(--navy);
-  font-size: 10px;
+  font-size: 9px;
   font-weight: bold;
   letter-spacing: .7px;
   white-space: nowrap;
 }
 
-.archive-bar > button:hover { background: var(--gilt); }
+.bar-keys button:hover { background: var(--gilt); }
 
 .evidence-toast {
   position: absolute;
-  bottom: 68px;
+  bottom: 84px;
   left: 50%;
   z-index: 8;
   transform: translateX(-50%);
@@ -377,7 +415,7 @@ kbd {
 
 .modal {
   position: absolute;
-  inset: 58px 0 54px;
+  inset: 58px 0 70px;
   z-index: 10;
   display: grid;
   place-items: center;
@@ -514,15 +552,7 @@ kbd {
   font-size: 9px;
 }
 
-.suspect-card b {
-  display: grid;
-  place-items: center;
-  width: 27px;
-  height: 27px;
-  border: 2px solid var(--accent);
-  border-radius: 50%;
-  color: var(--accent);
-}
+.suspect-card svg { width: 40px; height: 40px; border-radius: 50%; box-shadow: 0 0 0 2px var(--accent); }
 
 .suspect-card.selected { background: #f4d9cc; box-shadow: inset 0 0 0 2px var(--accent); }
 
@@ -557,7 +587,7 @@ kbd {
 
 @media (max-width: 1100px) {
   .hud { gap: 10px; padding: 0 8px; }
-  .hud-seals, .key-legend { display: none; }
+  .hud-seals, .forger-card small { display: none; }
   .hud-tools button { padding: 6px 7px; font-size: 10px; }
   .archive-bar { gap: 10px; padding: 0 8px; }
 }

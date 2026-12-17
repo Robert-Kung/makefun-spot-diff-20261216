@@ -1,6 +1,4 @@
-// The inspection engine: one folio at a time — load the plates, test every click against the
-// forged details, run the clock, the sonar, the blink comparator and the loupe, and close the
-// case with a Forgery Warrant. Drawing lives in stamp.js / loupe.js, the paper UI in ui.js.
+// The inspection engine: plates, hit tests, clock, tools and the closing warrant.
 import { CASES, MODES, activeDifferences, modeAllowance } from './cases.js';
 import { FORGERS, analyzeSuspectTells, unmaskMasterForger } from './forgers.js';
 import { printPlate, PLATE_W, PLATE_H } from './plates/index.js';
@@ -132,7 +130,7 @@ export function inspectCoordinate(x, y) {
   refreshHud();
 }
 
-/** Sonar: light the quadrant that still hides an unfound detail. Costs one charge. */
+/** Sonar: light a quadrant hiding an unfound detail. */
 export function triggerQuadrantSonar() {
   const target = differencesInPlay().find((d) => !state.found.has(d.id));
   if (!target || !state.active || state.sonarCharges <= 0) return;
@@ -144,7 +142,7 @@ export function triggerQuadrantSonar() {
   refreshHud();
 }
 
-/** Blink: flicker the ARCHIVE over the EXHIBIT for a moment. Two per folio. */
+/** Blink: flicker the ARCHIVE over the EXHIBIT. */
 export function triggerBlinkComparator() {
   if (!state.blinks || !state.active) return;
   state.blinks--;
@@ -181,7 +179,7 @@ function toggleSound() {
   refreshHud();
 }
 
-/** Name a forger on the warrant; the verdict and culprit bonus update in place. */
+/** Name a forger on the warrant. */
 export function accuseSuspect(forgerId) {
   state.verdict = unmaskMasterForger(currentCase(), forgerId);
   showWarrant(state.found.size === differencesInPlay().length);
@@ -255,7 +253,7 @@ function refreshHud() {
   });
 }
 
-/** Repaint both ink overlays: blink, stamps, miss strike, sonar, then the loupe on top. */
+/** Repaint both overlays: blink, stamps, miss, sonar, then the loupe. */
 function redrawEvidenceOverlays(now = performance.now()) {
   const { archiveInk, exhibitInk } = view;
   const diffs = differencesInPlay();
@@ -287,7 +285,7 @@ function redrawEvidenceOverlays(now = performance.now()) {
     const x = state.reticle.x * SCALE;
     const y = state.reticle.y * SCALE;
     const glowing = diffs
-      .filter((d) => d.spectrum === 'uv' && !state.found.has(d.id))
+      .filter((d) => d.uv && !state.found.has(d.id))
       .map((d) => ({ x: d.x * SCALE, y: d.y * SCALE, r: d.r * SCALE }));
     drawSyncedBrassLoupe(archiveInk, view.archive.canvas, x, y, state.spectrum);
     drawSyncedBrassLoupe(exhibitInk, view.exhibit.canvas, x, y, state.spectrum, glowing);

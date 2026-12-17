@@ -1,6 +1,4 @@
-// The six engraved plates and the one function that prints them: paper, painting clipped to the
-// plate mark, the engraved vignette, an optional light glaze (laid identically on both plates)
-// and the caption.
+// The six engraved plates and the function that prints them.
 import { W, H, INNER, paper, plateMark, fill, rect, radial, engravedVignette } from './brush.js';
 import * as venice from './venice.js';
 import * as orrery from './orrery.js';
@@ -12,11 +10,7 @@ import * as divingbell from './divingbell.js';
 export { W as PLATE_W, H as PLATE_H };
 export const PLATES = [venice, orrery, clockmaker, ukiyoe, conservatory, divingbell];
 
-/**
- * Print plate `index` to a new canvas at `scale`. `forged` is the set of difference ids painted
- * in (empty for the ARCHIVE original). `glaze` is an optional light: [colour, alpha, blend,
- * shadow?] or a WINGS entry carrying one; `shadow` deepens the edges for chiaroscuro wings.
- */
+/** Print plate `index` with the `forged` diff ids painted in, under an optional wing glaze. */
 export function printPlate(index, forged, scale = 2, glaze = null) {
   const canvas = document.createElement('canvas');
   canvas.width = W * scale; canvas.height = H * scale;

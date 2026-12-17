@@ -1,5 +1,4 @@
-// Deterministic showcase states for the four screenshots (?shot=cover|orrery|ukiyoe|cert):
-// folio, mode, diffs already found, clock and loupe target — the same frame on every machine.
+// Deterministic showcase states for the screenshots (?shot=cover|orrery|ukiyoe|cert).
 export const SHOWCASE_SHOTS = {
   cover: {
     folio: 0, mode: 'CURATOR', found: ['bell', 'chimney', 'window'],
@@ -24,7 +23,7 @@ export function readShowcaseShot(search = location.search) {
   return SHOWCASE_SHOTS[name] ? name : null;
 }
 
-/** Stage a showcase on a freshly loaded folio by writing straight into the engine's state. */
+/** Stage a showcase by writing into the engine's state. */
 export function applyShowcaseShot(name, state, gameCase) {
   const shot = SHOWCASE_SHOTS[name];
   const ids = shot.found === 'all' ? gameCase.diffs.map((d) => d.id) : shot.found;

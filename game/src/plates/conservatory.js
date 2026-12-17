@@ -1,23 +1,22 @@
-// Plate V — Victorian Botanical Conservatory: an emerald glasshouse of arched ironwork over
-// palms, ferns and an orchid stand, with a specimen table, a sundial and a watering can.
+// Plate V — Victorian Botanical Conservatory.
 import { W, H, TAU, INK, rng, rect, ell, circ, poly, path, shape, fill, ink, wash, paint, linear, radial, glow, hatch, shade, text,
   sparkle, washGrad, stippleShadow, windowGlow } from './brush.js';
 
 export const caption = ['Pl. V — The Palm Stove at Kew Green, from the gallery', 'Archive Nº 1863-B'];
 export const diffs = [
-  { id: 'petals', x: 372, y: 170, r: 18, note: 'Orchid bloom grew a sixth petal', forger: 'botanist', spectrum: 'daylight' },
-  { id: 'strut', x: 190, y: 151, r: 19, note: 'A glazing bar is missing from the roof', forger: 'calligrapher', spectrum: 'raking' },
-  { id: 'wing', x: 300, y: 90, r: 17, note: 'Butterfly wings repainted with eyespots', forger: 'botanist', spectrum: 'uv' },
-  { id: 'frond', x: 60, y: 293, r: 28, note: 'An extra fern frond has unfurled', forger: 'botanist', spectrum: 'daylight' },
-  { id: 'spout', x: 215, y: 337, r: 22, note: 'Watering-can spout tipped downward', forger: 'clockwright', spectrum: 'raking' },
-  { id: 'label', x: 500, y: 245, r: 14, note: "A specimen jar's label is missing", forger: 'calligrapher', spectrum: 'uv' },
-  { id: 'rim', x: 520, y: 347, r: 20, note: 'Aloe pot rim stripe painted indigo', forger: 'calligrapher', spectrum: 'uv' },
-  { id: 'beetle', x: 580, y: 269, r: 12, note: 'A jewel beetle crawls on the table', forger: 'botanist', spectrum: 'daylight' },
-  { id: 'shadow', x: 404, y: 341, r: 16, note: 'Sundial shadow points to the wrong hour', forger: 'reflectionist', spectrum: 'raking' },
-  { id: 'finch', x: 170, y: 236, r: 17, note: 'A goldfinch flits beneath the palm', forger: 'botanist', spectrum: 'daylight' },
-  { id: 'flare', x: 420, y: 70, r: 14, note: 'A false sun-flare glints on the dome glass', forger: 'reflectionist', spectrum: 'uv' },
-  { id: 'hygrometer', x: 34, y: 160, r: 13, note: 'Hygrometer needle swung from Humid to Dry', forger: 'clockwright', spectrum: 'raking' },
-  { id: 'shears', x: 464, y: 384, r: 20, note: 'Pruning shears lie open, not closed', forger: 'clockwright', spectrum: 'raking' },
+  { id: 'petals', x: 372, y: 170, r: 18, note: 'Orchid bloom grew a sixth petal', forger: 'botanist' },
+  { id: 'strut', x: 190, y: 151, r: 19, note: 'A glazing bar is missing from the roof', forger: 'calligrapher' },
+  { id: 'wing', x: 300, y: 90, r: 17, note: 'Butterfly wings repainted with eyespots', forger: 'botanist', uv: true },
+  { id: 'frond', x: 60, y: 293, r: 28, note: 'An extra fern frond has unfurled', forger: 'botanist' },
+  { id: 'spout', x: 215, y: 337, r: 22, note: 'Watering-can spout tipped downward', forger: 'clockwright' },
+  { id: 'label', x: 500, y: 245, r: 14, note: "A specimen jar's label is missing", forger: 'calligrapher', uv: true },
+  { id: 'rim', x: 520, y: 347, r: 20, note: 'Aloe pot rim stripe painted indigo', forger: 'calligrapher', uv: true },
+  { id: 'beetle', x: 580, y: 269, r: 12, note: 'A jewel beetle crawls on the table', forger: 'botanist' },
+  { id: 'shadow', x: 404, y: 341, r: 16, note: 'Sundial shadow points to the wrong hour', forger: 'reflectionist' },
+  { id: 'finch', x: 170, y: 236, r: 17, note: 'A goldfinch flits beneath the palm', forger: 'botanist' },
+  { id: 'flare', x: 420, y: 70, r: 14, note: 'A false sun-flare glints on the dome glass', forger: 'reflectionist', uv: true },
+  { id: 'hygrometer', x: 34, y: 160, r: 13, note: 'Hygrometer needle swung from Humid to Dry', forger: 'clockwright' },
+  { id: 'shears', x: 464, y: 384, r: 20, note: 'Pruning shears lie open, not closed', forger: 'clockwright' },
 ];
 
 const IRON = '#e8efe4', JADE = '#3f8a68', LEAF = '#2f6a44', CLAY = '#c4663e';
@@ -41,7 +40,6 @@ export function draw(c, on) {
 function glasshouse(c, on) {
   fill(c, rect(0, 0, W, CY), linear(c, 0, 0, 0, CY, ['#bcdcc8', '#dcecd8', '#a9cfb6']));
   for (const [x, y, rx] of [[120, 120, 90], [420, 80, 110], [520, 200, 80]]) wash(c, ell(x, y, rx, 14), '#ffffff', 0.25);
-  // spandrels outside the great arch
   const span = shape((k) => { k.rect(0, 0, W, CY); k.moveTo(CX + 300, CY); k.arc(CX, CY, 300, 0, Math.PI, true); k.closePath(); });
   c.save(); c.beginPath(); span(c); c.clip('evenodd');
   fill(c, rect(0, 0, W, CY), '#2f5a48');
@@ -49,14 +47,12 @@ function glasshouse(c, on) {
   hatch(c, rect(0, 0, W, CY), 0.8, 4, 0.2);
   windowGlow(c, 40, 14, 110, '#fff2c0');
   c.restore();
-  // brass hygrometer on the left spandrel
   fill(c, circ(34, 160, 11), '#f2ead4'); ink(c, circ(34, 160, 11), 2.4, '#c9a24a'); ink(c, circ(34, 160, 12.5), 0.6);
   ink(c, shape((k) => k.arc(34, 160, 7.5, 3.6, 5.8)), 2, '#4f8ac8', 0.8);
   const hy = on('hygrometer') ? -0.6 : -2.55;
   ink(c, path(34, 160, 34 + Math.cos(hy) * 9, 160 + Math.sin(hy) * 9), 1.7);
   fill(c, circ(34, 160, 1.5), INK);
   if (on('flare')) { windowGlow(c, 420, 70, 13, '#fff6c8'); sparkle(c, 420, 70, 9, '#fffef4'); sparkle(c, 420, 70, 4, '#fff8d0'); }
-  // ribs and glazing bars
   for (let i = 0; i <= 20; i++) {
     const a = Math.PI + (i / 20) * Math.PI, major = i % 2 === 0;
     ink(c, path(CX + Math.cos(a) * 60, CY + Math.sin(a) * 60, CX + Math.cos(a) * 300, CY + Math.sin(a) * 300), major ? 3 : 1.4, IRON);
@@ -130,7 +126,6 @@ function floor(c, on) {
   }
   hatch(c, rect(0, CY, W, 80), 0.15, 3, 0.15);
   ink(c, path(0, CY, W, CY), 1.2);
-  // pruning shears dropped on the tiles: blades and handles hinge on one rivet
   const sh = on('shears') ? 0.32 : 0.04;
   for (const s of [-1, 1]) {
     const a = -0.1 + s * sh;

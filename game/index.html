@@ -16,15 +16,14 @@
     </button>
 
     <section class="hud-progress" aria-label="Inspection progress">
-      <div class="hud-remaining">
-        <small>REMAINING</small>
-        <b id="remainingCount">8 / 8</b>
-      </div>
-      <div class="hud-streak" title="Eagle-Eye streak">
+      <div title="Eagle-Eye streak">
         <small>STREAK</small>
         <b id="streakCount">×1</b>
       </div>
-      <div class="hud-seals" id="waxSeals" title="Wax seals: each miss breaks one"></div>
+      <div title="Wax seals: each miss breaks one">
+        <small>PATIENCE</small>
+        <span class="hud-seals" id="waxSeals"></span>
+      </div>
       <button class="mode-pill" id="modeBtn" title="Switch inspection mode">CURATOR</button>
     </section>
 
@@ -34,14 +33,6 @@
       <button id="loupeBtn" title="Brass loupe (L)"><kbd>L</kbd> Loupe</button>
       <button id="atlasBtn" title="4-Wing Atlas">Atlas</button>
     </nav>
-
-    <div class="hud-clock">
-      <div class="clock-face">
-        <b id="clockTime">03:00</b>
-        <div class="tension-bar"><i id="tensionFill"></i></div>
-      </div>
-      <div class="wax-candle" id="waxCandle"><b id="candleWax"><i class="wick"></i></b></div>
-    </div>
   </header>
 
   <section class="stage" id="stage">
@@ -53,6 +44,16 @@
         <canvas class="overlay" id="archiveOverlay"></canvas>
       </div>
     </article>
+    <aside class="spine" aria-label="Details left and time">
+      <b id="remainingCount">8</b>
+      <small>LEFT</small>
+      <span class="spine-pips" id="remainingPips"></span>
+      <div class="candle">
+        <i class="pin"></i><i class="pin"></i><i class="pin"></i>
+        <b id="candleWax"><i class="flame"></i></b>
+      </div>
+      <time id="clockTime">03:00</time>
+    </aside>
     <article class="panel panel-exhibit">
       <div class="panel-label">EXHIBIT <span>— SUSPECT</span></div>
       <div class="panel-stamp suspect">FORGERY / SUSPECT</div>
@@ -71,10 +72,7 @@
       <small>DETECTIVE'S EVIDENCE</small>
       <b id="evidenceNote">The forgery awaits discovery.</b>
     </div>
-    <div class="suspect-tells">
-      <small>SUSPECT TELLS</small>
-      <div id="suspectTells"></div>
-    </div>
+    <div class="suspect-tells" id="suspectTells" aria-label="Suspect tells"></div>
     <div class="spectrum-toggle" aria-label="Light spectrum">
       <small>LIGHT</small>
       <div>
@@ -83,9 +81,10 @@
         <button data-spectrum="RAKE"><kbd>3</kbd> RAKE</button>
       </div>
     </div>
-    <div class="key-legend">CLICK or <b>SPACE</b> to inspect · <b>WASD</b> move</div>
-    <button id="muteBtn">SOUND ON · M</button>
-    <button id="restartBtn">RESTART · R</button>
+    <div class="bar-keys">
+      <button id="muteBtn">SOUND ON · M</button>
+      <button id="restartBtn">RESTART · R</button>
+    </div>
   </footer>
 
   <div class="evidence-toast" id="evidenceToast"></div>

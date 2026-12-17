@@ -1,23 +1,22 @@
-// Plate III — Antique Clockmaker's Workshop: amber panelling hung with a regulator and a cuckoo
-// clock, a tool rack, and a green-baize bench strewn with gears, a pocket watch and an oiler.
+// Plate III — Antique Clockmaker's Workshop.
 import { W, H, TAU, INK, rng, rect, ell, circ, poly, path, arch, shape, fill, ink, wash, paint, linear, radial, glow, hatch, shade, text, gear,
   washGrad, stippleShadow, windowGlow } from './brush.js';
 
 export const caption = ['Pl. III — The Horologer’s Bench, Rue des Horloges', 'Archive Nº 1834-H'];
 export const diffs = [
-  { id: 'numeral', x: 222, y: 93, r: 14, note: 'Dial shows IV where the maker painted IIII', forger: 'calligrapher', spectrum: 'uv' },
-  { id: 'cuckoo', x: 420, y: 68, r: 19, note: 'Cuckoo bird missing from its little door', forger: 'botanist', spectrum: 'daylight' },
-  { id: 'wrench', x: 462, y: 302, r: 27, note: "Watchmaker's wrench lies reversed", forger: 'clockwright', spectrum: 'raking' },
-  { id: 'crack', x: 150, y: 290, r: 19, note: 'Pocket-watch crystal is cracked', forger: 'clockwright', spectrum: 'raking' },
-  { id: 'gear', x: 384, y: 284, r: 15, note: 'Extra brass gear on the baize mat', forger: 'clockwright', spectrum: 'raking' },
-  { id: 'stopper', x: 540, y: 246, r: 13, note: 'Inkwell stopper swapped for faceted brass', forger: 'calligrapher', spectrum: 'daylight' },
-  { id: 'drop', x: 108, y: 250, r: 12, note: "Oil drop missing from the oiler's spout", forger: 'clockwright', spectrum: 'uv' },
-  { id: 'book', x: 77, y: 133, r: 22, note: 'Shelf volume slumped out of line', forger: 'calligrapher', spectrum: 'raking' },
-  { id: 'pendulum', x: 200, y: 197, r: 22, note: 'Regulator pendulum rod shortened', forger: 'clockwright', spectrum: 'raking' },
-  { id: 'reflect', x: 181, y: 149, r: 13, note: 'Window reflection gone from the regulator glass', forger: 'reflectionist', spectrum: 'uv' },
-  { id: 'lens', x: 240, y: 297, r: 12, note: 'Loupe lens tinted amber by a false reflection', forger: 'reflectionist', spectrum: 'daylight' },
-  { id: 'candle', x: 122, y: 124, r: 13, note: 'Shelf candle snuffed to a wisp of smoke', forger: 'reflectionist', spectrum: 'uv' },
-  { id: 'mouse', x: 567, y: 320, r: 17, note: 'A church mouse nibbles at the bench corner', forger: 'botanist', spectrum: 'daylight' },
+  { id: 'numeral', x: 222, y: 93, r: 14, note: 'Dial shows IV where the maker painted IIII', forger: 'calligrapher', uv: true },
+  { id: 'cuckoo', x: 420, y: 68, r: 19, note: 'Cuckoo bird missing from its little door', forger: 'botanist' },
+  { id: 'wrench', x: 462, y: 302, r: 27, note: "Watchmaker's wrench lies reversed", forger: 'clockwright' },
+  { id: 'crack', x: 150, y: 290, r: 19, note: 'Pocket-watch crystal is cracked', forger: 'clockwright' },
+  { id: 'gear', x: 384, y: 284, r: 15, note: 'Extra brass gear on the baize mat', forger: 'clockwright' },
+  { id: 'stopper', x: 540, y: 246, r: 13, note: 'Inkwell stopper swapped for faceted brass', forger: 'calligrapher' },
+  { id: 'drop', x: 108, y: 250, r: 12, note: "Oil drop missing from the oiler's spout", forger: 'clockwright', uv: true },
+  { id: 'book', x: 77, y: 133, r: 22, note: 'Shelf volume slumped out of line', forger: 'calligrapher' },
+  { id: 'pendulum', x: 200, y: 197, r: 22, note: 'Regulator pendulum rod shortened', forger: 'clockwright' },
+  { id: 'reflect', x: 181, y: 149, r: 13, note: 'Window reflection gone from the regulator glass', forger: 'reflectionist', uv: true },
+  { id: 'lens', x: 240, y: 297, r: 12, note: 'Loupe lens tinted amber by a false reflection', forger: 'reflectionist' },
+  { id: 'candle', x: 122, y: 124, r: 13, note: 'Shelf candle snuffed to a wisp of smoke', forger: 'reflectionist', uv: true },
+  { id: 'mouse', x: 567, y: 320, r: 17, note: 'A church mouse nibbles at the bench corner', forger: 'botanist' },
 ];
 
 const OAK = '#8a5428', DARK = '#4a2a14', BRASS = '#cfa14a', BAIZE = '#3f6b4c';
@@ -47,7 +46,6 @@ function wall(c) {
   paint(c, rect(0, 226, W, 8), '#6a3a1a', 1, 1);
   glow(c, 300, 250, 240, '#ffd890', 0.35);
   washGrad(c, poly(280, 58, 320, 58, 470, 262, 130, 262), linear(c, 0, 58, 0, 262, ['rgba(255,231,168,0.75)', 'rgba(255,231,168,0)']), 0.45);
-  // hanging lamp
   ink(c, path(300, 0, 300, 34), 1.2);
   paint(c, poly(276, 58, 324, 58, 312, 36, 288, 36), '#2f5a3a', 1, 1);
   hatch(c, poly(276, 58, 324, 58, 312, 36, 288, 36), 1.2, 2.5, 0.3);
@@ -106,7 +104,6 @@ function regulator(c, on) {
   });
   for (let i = 0; i < 60; i++) { const a = (i / 60) * TAU; ink(c, path(200 + Math.sin(a) * 32, 80 - Math.cos(a) * 32, 200 + Math.sin(a) * 34, 80 - Math.cos(a) * 34), 0.5); }
   ink(c, path(200, 80, 214, 70), 2); ink(c, path(200, 80, 196, 52), 1.3); fill(c, circ(200, 80, 2), INK);
-  // glazed trunk and pendulum
   fill(c, rect(166, 124, 68, 116), '#2a1a12', 0.9);
   ink(c, rect(166, 124, 68, 116), 1.2, BRASS);
   const bob = on('pendulum') ? 186 : 208;
@@ -168,7 +165,6 @@ function bench(c, on) {
   paint(c, mat, BAIZE, 0.95, 1);
   hatch(c, mat, 0.6, 3, 0.12, 0.5, '#d8e8c8');
   glow(c, 300, 290, 160, '#ffe7a8', 0.25);
-  // oiler
   paint(c, ell(70, 270, 16, 12), '#b8b0a0', 1, 1);
   shade(c, ell(76, 274, 10, 8), 0.25, 3);
   paint(c, poly(78, 262, 104, 240, 107, 243, 82, 266), '#d8d0c0', 1, 0.9);
@@ -177,7 +173,6 @@ function bench(c, on) {
     fill(c, shape((k) => { k.moveTo(108, 244); k.quadraticCurveTo(112, 252, 108, 254); k.quadraticCurveTo(104, 252, 108, 244); }), '#d8a030');
     fill(c, circ(107, 251, 0.9), '#fff8d0');
   }
-  // pocket watch
   ink(c, path(150, 268, 170, 262, 200, 270), 0.9, BRASS);
   paint(c, circ(150, 290, 21), '#d8a840', 1, 1.2);
   paint(c, ell(150, 268, 4, 3), '#d8a840', 1, 0.8);
@@ -186,16 +181,13 @@ function bench(c, on) {
   ink(c, path(150, 290, 156, 282), 1.2); ink(c, path(150, 290, 142, 293), 1.2);
   fill(c, ell(144, 284, 6, 3, -0.6), '#ffffff', 0.5);
   if (on('crack')) ink(c, path(139, 280, 147, 288, 145, 294, 156, 301, 160, 299, 147, 288, 153, 281), 0.8, '#2b2b2b');
-  // loupe
   paint(c, poly(216, 294, 236, 288, 244, 306, 224, 312), '#1e1e22', 1, 1);
   paint(c, ell(240, 297, 4, 10, -0.3), on('lens') ? '#e0a040' : '#5a6a78', 1, 0.8);
   fill(c, ell(239, 294, 1.5, 4, -0.3), '#ffffff', 0.5);
-  // gears on the mat
   gear(c, 300, 286, 12, 12, BRASS, -1, 0.2);
   gear(c, 330, 304, 8, 10, '#bfa06a', -1, 0);
   gear(c, 284, 312, 6, 8, BRASS, -1, 0.3);
   if (on('gear')) gear(c, 384, 284, 9, 10, '#d8b060', -1, 0.4);
-  // tweezers and screwdriver
   ink(c, path(330, 280, 360, 268, 334, 284), 1.1, '#9aa0a8');
   ink(c, path(178, 316, 210, 320), 1.6, '#9aa0a8'); paint(c, rect(160, 312, 18, 7), '#7a2a1a', 1, 0.7);
   // wrench (jaw end set by the forgery)
@@ -211,7 +203,6 @@ function bench(c, on) {
     paint(c, circ(561, 313.5, 2.6), '#c8a0a0', 1, 0.6);
     ink(c, shape((k) => { k.moveTo(575, 321); k.quadraticCurveTo(582, 326, 578, 331); }), 0.8, '#6a5a50');
   }
-  // inkwell and quill
   paint(c, poly(528, 262, 552, 262, 550, 252, 530, 252), '#2a3a5a', 0.9, 1);
   fill(c, poly(531, 254, 535, 254, 534, 260, 531, 260), '#ffffff', 0.3);
   if (on('stopper')) paint(c, poly(540, 238, 546, 245, 540, 252, 534, 245), '#e0b850', 1, 0.9);

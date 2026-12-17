@@ -1,23 +1,22 @@
-// Plate I — Venetian Canal Belltower: cobalt dusk, an ochre palazzo, a brick campanile, a stone
-// bridge and a gondola over a canal full of broken reflections.
+// Plate I — Venetian Canal Belltower at dusk.
 import { W, H, TAU, INK, rng, rect, ell, circ, poly, path, arch, shape, fill, ink, wash, paint, linear, glow, hatch, shade, sparkle,
   washGrad, stippleShadow, waterShimmer, windowGlow } from './brush.js';
 
 export const caption = ['Pl. I — The Campanile at Dusk, Cannaregio', 'Archive Nº 1771-V'];
 export const diffs = [
-  { id: 'clock', x: 455, y: 128, r: 18, note: 'Clock hands shifted 35 min ahead', forger: 'clockwright', spectrum: 'raking' },
-  { id: 'reflection', x: 60, y: 322, r: 22, note: "Lantern's reflection missing from the canal", forger: 'reflectionist', spectrum: 'uv' },
-  { id: 'chimney', x: 240, y: 90, r: 21, note: 'Extra funnel chimney on the palazzo roof', forger: 'calligrapher', spectrum: 'raking' },
-  { id: 'pennant', x: 412, y: 318, r: 16, note: 'Gondola pennant dyed green, not red', forger: 'calligrapher', spectrum: 'daylight' },
-  { id: 'mullion', x: 120, y: 172, r: 20, note: 'Arched window lost its stone mullion', forger: 'calligrapher', spectrum: 'raking' },
-  { id: 'pigeon', x: 446, y: 183, r: 15, note: 'A pigeon perches on the belltower ledge', forger: 'botanist', spectrum: 'daylight' },
-  { id: 'keystone', x: 548, y: 245, r: 15, note: 'Bridge keystone recut with a diamond boss', forger: 'calligrapher', spectrum: 'raking' },
-  { id: 'oar', x: 336, y: 345, r: 42, note: "The gondolier's oar is missing", forger: 'clockwright', spectrum: 'daylight' },
-  { id: 'moon', x: 99, y: 55, r: 20, note: 'Moon waxes to a crescent — wrong night', forger: 'reflectionist', spectrum: 'uv' },
-  { id: 'window', x: 39, y: 169, r: 18, note: 'A dark window now glows with candlelight', forger: 'reflectionist', spectrum: 'uv' },
-  { id: 'bell', x: 455, y: 74, r: 13, note: 'The great bell is gone from the belfry', forger: 'clockwright', spectrum: 'raking' },
-  { id: 'geranium', x: 170, y: 189, r: 15, note: 'Geranium box blooms under a bare sill', forger: 'botanist', spectrum: 'daylight' },
-  { id: 'crest', x: 268, y: 170, r: 14, note: 'Palazzo crest recut: cross becomes three bezants', forger: 'calligrapher', spectrum: 'uv' },
+  { id: 'clock', x: 455, y: 128, r: 18, note: 'Clock hands shifted 35 min ahead', forger: 'clockwright' },
+  { id: 'reflection', x: 60, y: 322, r: 22, note: "Lantern's reflection missing from the canal", forger: 'reflectionist', uv: true },
+  { id: 'chimney', x: 240, y: 90, r: 21, note: 'Extra funnel chimney on the palazzo roof', forger: 'calligrapher' },
+  { id: 'pennant', x: 412, y: 318, r: 16, note: 'Gondola pennant dyed green, not red', forger: 'calligrapher' },
+  { id: 'mullion', x: 120, y: 172, r: 20, note: 'Arched window lost its stone mullion', forger: 'calligrapher' },
+  { id: 'pigeon', x: 446, y: 183, r: 15, note: 'A pigeon perches on the belltower ledge', forger: 'botanist' },
+  { id: 'keystone', x: 548, y: 245, r: 15, note: 'Bridge keystone recut with a diamond boss', forger: 'calligrapher' },
+  { id: 'oar', x: 336, y: 345, r: 42, note: "The gondolier's oar is missing", forger: 'clockwright' },
+  { id: 'moon', x: 99, y: 55, r: 20, note: 'Moon waxes to a crescent — wrong night', forger: 'reflectionist', uv: true },
+  { id: 'window', x: 39, y: 169, r: 18, note: 'A dark window now glows with candlelight', forger: 'reflectionist', uv: true },
+  { id: 'bell', x: 455, y: 74, r: 13, note: 'The great bell is gone from the belfry', forger: 'clockwright' },
+  { id: 'geranium', x: 170, y: 189, r: 15, note: 'Geranium box blooms under a bare sill', forger: 'botanist' },
+  { id: 'crest', x: 268, y: 170, r: 14, note: 'Palazzo crest recut: cross becomes three bezants', forger: 'calligrapher', uv: true },
 ];
 
 const OCHRE = '#d9a24a', BRICK = '#b4553d', STONE = '#d4c4a2', WATER = 268;
@@ -41,6 +40,15 @@ function sky(c, on) {
   }
   const r = rng(31);
   for (let i = 0; i < 16; i++) sparkle(c, 150 + r() * 430, 16 + r() * 80, 1.2 + r() * 1.6, '#f7ecc8', 0.85);
+  // golden dusk rays and two distant gulls
+  c.globalCompositeOperation = 'screen';
+  for (const [x0, x1, a] of [[150, 230, 0.18], [270, 330, 0.13], [390, 440, 0.1]]) {
+    fill(c, poly(600, -20, 640, 10, x1, WATER, x0, WATER), linear(c, 600, 0, x0, WATER, ['#ffd99a', '#ffd99a00']), a);
+  }
+  c.globalCompositeOperation = 'source-over';
+  for (const [x, y, s] of [[214, 38, 1], [237, 28, 0.8]]) {
+    ink(c, shape((k) => { k.moveTo(x - 6 * s, y); k.quadraticCurveTo(x - 3 * s, y - 4 * s, x, y); k.quadraticCurveTo(x + 3 * s, y - 4 * s, x + 6 * s, y); }), 1.2, '#2a2440', 0.75);
+  }
   glow(c, 96, 58, 48, '#fff2cc', 0.35);
   c.save();
   if (on('moon')) { c.beginPath(); c.rect(0, 0, W, H); c.arc(105, 52, 15, 0, TAU); c.clip('evenodd'); }
@@ -84,6 +92,8 @@ function palazzo(c, on) {
   washGrad(c, body, linear(c, 0, 128, 0, 270, ['#f6d08a', '#c98a3a', '#8a5a2a']), 0.35);
   wash(c, rect(250, 128, 36, 142), '#8a5a2a', 0.25);
   stippleShadow(c, rect(252, 134, 34, 136), 101, 200, '#4a2a12', 0.25);
+  // rusticated ashlar on the water storey
+  ink(c, shape((k) => { for (let y = 208, row = 0; y < 268; y += 10, row++) { k.moveTo(14, y); k.lineTo(286, y); for (let x = 14 + (row % 2) * 13; x < 286; x += 26) { k.moveTo(x, y); k.lineTo(x, y + 10); } } }), 0.6, '#6a4520', 0.25);
   const roof = poly(8, 122, 34, 104, 266, 104, 292, 122);
   paint(c, roof, '#b4553b', 0.85, 1);
   c.save(); c.beginPath(); roof(c); c.clip();
@@ -114,7 +124,7 @@ function palazzo(c, on) {
     ink(c, shape((k) => { k.moveTo(104, 164); k.arc(111, 164, 7, Math.PI, 0); k.moveTo(122, 164); k.arc(129, 164, 7, Math.PI, 0); }), 1.1, '#efd7a8');
     ink(c, path(118.5, 158, 121.5, 158), 0.8);
   }
-  // the family crest between the last window and the shaded corner
+  // the family crest
   const shield = shape((k) => { k.moveTo(259, 160); k.lineTo(277, 160); k.lineTo(277, 170); k.quadraticCurveTo(277, 178, 268, 182); k.quadraticCurveTo(259, 178, 259, 170); k.closePath(); });
   paint(c, shield, '#a8322a', 1, 0.9);
   if (on('crest')) for (const [x, y] of [[264, 166], [272, 166], [268, 174]]) paint(c, circ(x, y, 2.6), '#e8c35a', 1, 0.5);
@@ -127,18 +137,18 @@ function palazzo(c, on) {
   for (const x of [34, 74, 170, 208, 246]) {
     paint(c, rect(x, 210, 14, 22), '#3a2a26', 0.9, 0.9);
     ink(c, path(x + 4.7, 210, x + 4.7, 232, x + 9.3, 232, x + 9.3, 210), 0.5, '#c9b38a');
+    if (x !== 170) flowerBox(c, x + 7, 233);
   }
+  sleepingCat(c);
   paint(c, arch(102, 220, 36, 50), '#22252c', 0.95, 1.2);
   for (let a = 0; a <= 8; a++) {
     const t = Math.PI + (a / 8) * Math.PI;
     ink(c, path(120 + Math.cos(t) * 18, 238 + Math.sin(t) * 18, 120 + Math.cos(t) * 24, 238 + Math.sin(t) * 24), 0.8);
   }
-  // wall lantern on its iron bracket
   ink(c, shape((k) => { k.moveTo(52, 200); k.quadraticCurveTo(60, 196, 60, 206); }), 1.2);
   glow(c, 60, 214, 26, '#ffd27a', 0.55);
   windowGlow(c, 60, 214, 16);
   paint(c, poly(56, 207, 64, 207, 66, 214, 63, 222, 57, 222, 54, 214), '#f7cd6c', 1, 0.9);
-  // mooring poles
   for (const x of [168, 186]) {
     paint(c, rect(x, 232, 6, 88), '#efe8d8', 1, 0.8);
     c.save(); c.beginPath(); c.rect(x, 232, 6, 88); c.clip();
@@ -146,6 +156,53 @@ function palazzo(c, on) {
     c.restore();
     paint(c, ell(x + 3, 231, 4, 3), '#2d4c98', 1, 0.7);
   }
+}
+
+/** A terracotta box of ivy and cream blossoms. */
+function flowerBox(c, x, y) {
+  for (let i = 0; i < 5; i++) fill(c, ell(x - 8 + i * 4, y - 1.2, 2.8, 1.8, i), '#4f7a3a');
+  for (const dx of [-6, -1, 4, 8]) fill(c, circ(x + dx, y - 2.6, 1.4), '#f8e6a8');
+  paint(c, rect(x - 10, y, 20, 5), '#c0603a', 1, 0.7);
+  ink(c, path(x - 8, y + 5, x - 9, y + 10, x - 7, y + 13), 0.9, '#4f7a3a');
+}
+
+/** A ginger cat asleep on a balcony under the dark east window. */
+function sleepingCat(c) {
+  paint(c, rect(226, 189, 30, 4), '#efd7a8', 1, 0.8);
+  for (let x = 229; x < 255; x += 4) ink(c, path(x, 193, x, 200), 0.8);
+  ink(c, path(226, 200, 256, 200), 1);
+  const fur = '#e38a3c';
+  paint(c, ell(243, 184, 10, 5.5), fur, 1, 0.8);
+  paint(c, poly(229.6, 183, 230.4, 177, 234, 181), fur, 1, 0.6);
+  paint(c, poly(234, 180.6, 237.4, 177.4, 238, 182.4), fur, 1, 0.6);
+  paint(c, circ(233.6, 185, 4.6), fur, 1, 0.8);
+  for (let i = 0; i < 3; i++) ink(c, path(241 + i * 4, 179.4, 242 + i * 4, 184), 1, '#a8541e', 0.8);
+  ink(c, shape((k) => { k.moveTo(252, 185); k.quadraticCurveTo(255, 191, 244, 190.4); k.quadraticCurveTo(236, 190.4, 232, 189.4); }), 2.4, fur);
+  ink(c, shape((k) => { k.moveTo(230.6, 185); k.quadraticCurveTo(231.6, 186, 232.6, 185); k.moveTo(234.6, 185); k.quadraticCurveTo(235.6, 186, 236.6, 185); }), 0.6);
+  fill(c, circ(233.6, 187.2, 0.7), '#c45a4a');
+}
+
+/** A lady strolling over the bridge under a vermilion parasol. */
+function strollingLady(c) {
+  const x = 568;
+  paint(c, poly(x - 1, 204, x + 4, 204, x + 10, 231, x - 7, 231), '#2d4c98', 1, 0.8);
+  paint(c, rect(x - 1.5, 199, 6, 7), '#2d4c98', 1, 0.6);
+  paint(c, circ(x + 1.5, 195.5, 3), '#e8c09a', 1, 0.6);
+  fill(c, circ(x - 0.6, 193.6, 2.4), '#3a2418');
+  ink(c, path(x + 4, 203, x + 4, 186), 0.8);
+  const canopy = shape((k) => { k.ellipse(x + 6, 190, 12, 8, -0.3, Math.PI, TAU); k.closePath(); });
+  paint(c, canopy, '#d63628', 1, 0.8);
+  for (const dx of [-8, -1, 6]) ink(c, path(x + 3, 182.4, x + 5 + dx, 191 - dx * 0.3), 0.5, '#f6c8b0', 0.8);
+  ink(c, path(x + 4, 203, x + 2, 206), 1.2, '#e8c09a');
+}
+
+/** A haloed bridge lamp on an iron post. */
+function bridgeLamp(c) {
+  glow(c, 510, 196, 28, '#ffd27a', 0.5);
+  ink(c, path(510, 229, 510, 201), 1.6);
+  paint(c, poly(506, 192, 514, 192, 515, 201, 505, 201), '#f7cd6c', 1, 0.9);
+  paint(c, poly(503, 192, 510, 186, 517, 192), INK, 1, 0);
+  windowGlow(c, 510, 197, 15);
 }
 
 function tower(c, on) {
@@ -160,7 +217,6 @@ function tower(c, on) {
   for (const x of [430, 474]) ink(c, path(x + 3, 100, x + 3, 268), 0.6, '#f0d6b8', 0.6);
   paint(c, rect(426, 94, 58, 6), STONE, 1, 0.9);
   paint(c, rect(426, 190, 58, 5), STONE, 1, 0.9);
-  // clock
   fill(c, circ(455, 128, 15), '#f4e8c8');
   ink(c, circ(455, 128, 15), 1.4);
   ink(c, circ(455, 128, 12.5), 0.5);
@@ -173,7 +229,6 @@ function tower(c, on) {
   hand(((10 + minutes / 60) / 12) * TAU, 7, 2.1);
   hand((minutes / 60) * TAU, 11, 1.3);
   fill(c, circ(455, 128, 1.6), INK);
-  // belfry and spire
   paint(c, rect(432, 52, 46, 42), '#dccaa6', 0.95, 1);
   for (const x of [436, 450, 464]) paint(c, arch(x, 58, 10, 30), '#2c2433', 0.95, 0.8);
   if (!on('bell')) {
@@ -213,6 +268,8 @@ function bridge(c, on) {
   } else {
     paint(c, poly(543, 240, 553, 240, 551, 251, 545, 251), '#e6d8b8', 1, 1);
   }
+  bridgeLamp(c);
+  strollingLady(c);
   ink(c, shape((k) => { k.moveTo(500, 233); k.quadraticCurveTo(548, 216, 600, 226); }), 1.2);
   for (let x = 504; x < 600; x += 7) {
     const y = 233 - ((x - 500) / 100) * 7 + Math.sin(((x - 500) / 100) * Math.PI) * -4;
@@ -243,6 +300,9 @@ function canal(c, on) {
   waterShimmer(c, 90, WATER + 3, 510, 132, 912);
   canalTwilightReflections(c);
   for (let i = 0; i < 6; i++) ink(c, path(199 + (i % 2) * 3, 284 + i * 7, 211 + (i % 2) * 3 - i, 284 + i * 7), 1.6, '#ffd98a', 0.6 - i * 0.07);
+  // the lamp's trail and gilded near water
+  for (let i = 0; i < 6; i++) ink(c, path(505 + (i % 2) * 2 + i * 0.5, 278 + i * 6, 515 + (i % 2) * 2 - i * 0.5, 278 + i * 6), 1.6, '#ffd98a', 0.75 - i * 0.1);
+  waterShimmer(c, 280, WATER + 2, 160, 22, 931, '#ffd98a');
   if (!on('reflection')) {
     glow(c, 60, 324, 24, '#ffd27a', 0.35);
     for (let i = 0; i < 7; i++) {
@@ -283,11 +343,9 @@ function gondola(c, on) {
   });
   paint(c, hull, '#191514', 1, 1);
   ink(c, shape((k) => { k.moveTo(290, 338); k.quadraticCurveTo(380, 352, 468, 336); }), 1, '#7d6a58', 0.8);
-  // ferro at the bow
   paint(c, poly(468, 334, 474, 312, 480, 312, 478, 318, 475, 318, 476, 322, 473, 322, 474, 326, 471, 334), '#dcd6c8', 1, 0.8);
   paint(c, rect(366, 340, 30, 6), '#8b2a2a', 1, 0.7);
   paint(c, ell(334, 339, 3, 5), '#6b4a2a', 1, 0.7);
-  // gondolier
   ink(c, path(302, 340, 305, 324, 309, 340), 2.2, '#1f1f28');
   paint(c, rect(299, 304, 13, 20), '#f2eee4', 1, 0.8);
   for (let y = 307; y < 324; y += 4) ink(c, path(299, y, 312, y), 1.2, '#2a3c80');

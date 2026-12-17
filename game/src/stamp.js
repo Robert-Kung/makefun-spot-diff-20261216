@@ -1,11 +1,7 @@
-// Ink laid over the plates: the vermilion ring stamped on every find, the grey strike of a
-// miss, and the gold quadrant radar of the sonar hint. All coordinates are overlay pixels.
+// Overlay ink: find stamps, miss strikes and the sonar. Coordinates are overlay pixels.
 const VERMILION = '#D63628';
 
-/**
- * A hand-pressed double ring with a numbered badge. `pop` (0..1) is the stamp's landing:
- * it starts large and settles to its final size.
- */
+/** A numbered double ring; `pop` (0..1) settles it from large to final size. */
 export function drawVermilionStamp(ctx, diff, number, scale = 1, pop = 1) {
   const radius = Math.max(15, Math.min(diff.r * scale * 0.72, 26)) * (1 + (1 - pop) * 0.6);
   ctx.save();
@@ -65,7 +61,7 @@ export function drawMissStrike(ctx, x, y, age) {
   ctx.restore();
 }
 
-/** The sonar: a dashed gold frame on quadrant `quadrant` (0..3) with rings pulsing at phase `t`. */
+/** Dashed gold frame on `quadrant` (0..3), rings pulsing at phase `t`. */
 export function drawQuadrantSonar(ctx, width, height, quadrant, t) {
   const left = (quadrant % 2) * width / 2;
   const top = Math.floor(quadrant / 2) * height / 2;

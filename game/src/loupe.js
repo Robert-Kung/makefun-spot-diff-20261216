@@ -1,15 +1,10 @@
-// Optical instruments: the synced 2.4× brass loupe (Daylight, UV 365 nm and Raking light) and
-// the blink comparator. Both draw on a plate's overlay canvas, sampling the painted plate below.
+// The synced 2.4× brass loupe and the blink comparator, drawn on a plate's overlay canvas.
 export const LOUPE_RADIUS = 96;
 export const LOUPE_ZOOM = 2.4;
 
 const UV_LENS_TINT = 'rgba(58, 36, 138, 0.08)';
 
-/**
- * Draw the loupe at (x, y) on `ctx`, magnifying `source` (the plate canvas). `fluorescent`
- * lists unfound UV diffs in overlay pixels ({x, y, r}); under UV each one inside the lens gets a
- * crisp cyan-violet outline glow while the artwork itself stays untinted and sharp.
- */
+/** Loupe at (x, y) magnifying `source`; under UV, `fluorescent` diffs in the lens glow. */
 export function drawSyncedBrassLoupe(ctx, source, x, y, spectrum = 'DAY', fluorescent = []) {
   const r = LOUPE_RADIUS;
   const half = r / LOUPE_ZOOM;
@@ -36,6 +31,14 @@ export function drawSyncedBrassLoupe(ctx, source, x, y, spectrum = 'DAY', fluore
   drawBrassBezel(ctx, x, y, r, spectrum);
 }
 
+/** Set the stroke pen, with an optional glow. */
+function pen(ctx, width, color, glow = 'transparent', blur = 0) {
+  ctx.lineWidth = width;
+  ctx.strokeStyle = color;
+  ctx.shadowColor = glow;
+  ctx.shadowBlur = blur;
+}
+
 function drawLensShadow(ctx, x, y, r) {
   ctx.save();
   ctx.shadowColor = '#17110b88';
@@ -54,19 +57,10 @@ function drawFluorescenceOutline(ctx, x, y, diff) {
   const ly = y + (diff.y - y) * LOUPE_ZOOM;
   const ring = diff.r * LOUPE_ZOOM * 0.9;
   ctx.save();
-  ctx.shadowColor = '#6ff4ff';
-  ctx.shadowBlur = 16;
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = 'rgba(120, 246, 255, 0.95)';
-  ctx.beginPath();
-  ctx.arc(lx, ly, ring, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.shadowColor = '#a57bff';
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = 'rgba(190, 150, 255, 0.95)';
-  ctx.beginPath();
-  ctx.arc(lx, ly, ring + 6, 0, Math.PI * 2);
-  ctx.stroke();
+  pen(ctx, 4, 'rgba(120, 246, 255, 0.95)', '#6ff4ff', 16);
+  strokeRing(ctx, lx, ly, ring);
+  pen(ctx, 2, 'rgba(190, 150, 255, 0.95)', '#a57bff', 16);
+  strokeRing(ctx, lx, ly, ring + 6);
   ctx.restore();
 }
 
@@ -81,25 +75,16 @@ function drawRakingSheen(ctx, x, y, r) {
   rim.addColorStop(0, 'rgba(255, 216, 120, 0.95)');
   rim.addColorStop(0.5, 'rgba(255, 216, 120, 0.1)');
   rim.addColorStop(1, 'rgba(255, 190, 90, 0.6)');
-  ctx.strokeStyle = rim;
-  ctx.lineWidth = 7;
-  ctx.beginPath();
-  ctx.arc(x, y, r - 3, 0, Math.PI * 2);
-  ctx.stroke();
+  pen(ctx, 7, rim);
+  strokeRing(ctx, x, y, r - 3);
 }
 
 function drawGlassSpecular(ctx, x, y, r) {
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
-  ctx.lineWidth = 2.5;
   ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.arc(x, y, r - 14, Math.PI * 1.12, Math.PI * 1.45);
-  ctx.stroke();
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.arc(x, y, r - 22, Math.PI * 1.18, Math.PI * 1.34);
-  ctx.stroke();
+  pen(ctx, 2.5, 'rgba(255, 255, 255, 0.55)');
+  strokeRing(ctx, x, y, r - 14, 1.12, 1.45);
+  pen(ctx, 1.5, 'rgba(255, 255, 255, 0.28)');
+  strokeRing(ctx, x, y, r - 22, 1.18, 1.34);
 }
 
 function drawAngledHandle(ctx, x, y, r) {
@@ -107,69 +92,47 @@ function drawAngledHandle(ctx, x, y, r) {
   const to = r + 56;
   ctx.save();
   ctx.lineCap = 'round';
-  ctx.shadowColor = '#17110b66';
-  ctx.shadowBlur = 6;
   ctx.shadowOffsetY = 3;
-  ctx.lineWidth = 18;
-  ctx.strokeStyle = '#5d3f1a';
+  pen(ctx, 18, '#5d3f1a', '#17110b66', 6);
   strokeSegment(ctx, x + from, y + from, x + to, y + to);
-  ctx.shadowColor = 'transparent';
-  ctx.lineWidth = 11;
-  ctx.strokeStyle = '#c39a4c';
+  pen(ctx, 11, '#c39a4c');
   strokeSegment(ctx, x + from, y + from, x + to, y + to);
-  ctx.lineWidth = 2.5;
-  ctx.strokeStyle = '#f4d98e';
+  pen(ctx, 2.5, '#f4d98e');
   strokeSegment(ctx, x + from + 3, y + from, x + to - 4, y + to - 7);
   ctx.restore();
 }
 
 function drawBrassBezel(ctx, x, y, r, spectrum) {
+  const raking = spectrum === 'RAKE';
   ctx.save();
   if (spectrum === 'UV') {
-    ctx.shadowColor = '#8f6bff';
-    ctx.shadowBlur = 26;
-    ctx.lineWidth = 6;
-    ctx.strokeStyle = 'rgba(155, 115, 255, 0.95)';
+    pen(ctx, 6, 'rgba(155, 115, 255, 0.95)', '#8f6bff', 26);
     strokeRing(ctx, x, y, r + 9);
-    ctx.shadowColor = '#62f0ff';
-    ctx.shadowBlur = 14;
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = 'rgba(140, 248, 255, 0.95)';
+    pen(ctx, 2, 'rgba(140, 248, 255, 0.95)', '#62f0ff', 14);
     strokeRing(ctx, x, y, r + 14);
   }
-  ctx.shadowColor = spectrum === 'RAKE' ? '#ffcf6a' : '#130f08aa';
-  ctx.shadowBlur = spectrum === 'RAKE' ? 14 : 5;
-  ctx.lineWidth = 11;
-  ctx.strokeStyle = '#84652f';
+  pen(ctx, 11, '#84652f', raking ? '#ffcf6a' : '#130f08aa', raking ? 14 : 5);
   strokeRing(ctx, x, y, r + 1);
-  ctx.shadowBlur = 0;
-  ctx.lineWidth = 5;
-  ctx.strokeStyle = spectrum === 'RAKE' ? '#f2cd74' : '#e1bd69';
+  pen(ctx, 5, raking ? '#f2cd74' : '#e1bd69');
   strokeRing(ctx, x, y, r + 1);
-  ctx.lineWidth = 1.6;
-  ctx.strokeStyle = '#fff0bd';
-  ctx.beginPath();
-  ctx.arc(x, y, r + 3, Math.PI * 1.05, Math.PI * 1.65);
-  ctx.stroke();
+  pen(ctx, 1.6, '#fff0bd');
+  strokeRing(ctx, x, y, r + 3, 1.05, 1.65);
   ctx.restore();
 }
 
-/**
- * The blink comparator: flips the ARCHIVE plate over the EXHIBIT every 150 ms so that every
- * forged detail flickers. `elapsed` is milliseconds since the blink began.
- */
+/** Flip the ARCHIVE over the EXHIBIT every 150 ms; `elapsed` is ms since the blink began. */
 export function drawBlinkComparator(ctx, archive, elapsed) {
   ctx.save();
   if (Math.floor(elapsed / 150) % 2 === 0) ctx.drawImage(archive, 0, 0, ctx.canvas.width, ctx.canvas.height);
-  ctx.strokeStyle = '#566be8';
-  ctx.lineWidth = 9;
+  pen(ctx, 9, '#566be8');
   ctx.strokeRect(5, 5, ctx.canvas.width - 10, ctx.canvas.height - 10);
   ctx.restore();
 }
 
-function strokeRing(ctx, x, y, r) {
+/** Stroke an arc of radius r from `a0` to `a1` half-turns (a full ring by default). */
+function strokeRing(ctx, x, y, r, a0 = 0, a1 = 2) {
   ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.arc(x, y, r, Math.PI * a0, Math.PI * a1);
   ctx.stroke();
 }
 

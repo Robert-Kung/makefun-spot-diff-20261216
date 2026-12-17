@@ -1,23 +1,22 @@
-// Plate II — Astronomical Orrery Chamber: an indigo dome painted with constellations, a brass
-// orrery around a gilded sun, a celestial globe, a telescope and an astronomer's desk by candle.
+// Plate II — Astronomical Orrery Chamber by candle.
 import { W, H, TAU, INK, rng, rect, ell, circ, poly, path, shape, fill, ink, wash, paint, linear, radial, glow, hatch, shade, sparkle, gear,
-  washGrad, stippleShadow, windowGlow } from './brush.js';
+  washGrad, stippleShadow, windowGlow, clearOf } from './brush.js';
 
 export const caption = ['Pl. II — The Orrery Room of the Royal Observatory', 'Archive Nº 1802-O'];
 export const diffs = [
-  { id: 'ring', x: 210, y: 243, r: 22, note: 'Saturnine planet given a second ring', forger: 'reflectionist', spectrum: 'uv' },
-  { id: 'glyph', x: 395, y: 151, r: 15, note: 'Taurus medallion painted upside down', forger: 'calligrapher', spectrum: 'raking' },
-  { id: 'tooth', x: 321, y: 336, r: 13, note: 'Brass drive gear is missing a tooth', forger: 'clockwright', spectrum: 'raking' },
-  { id: 'flame', x: 562, y: 298, r: 18, note: 'Desk candle burns without a flame', forger: 'reflectionist', spectrum: 'uv' },
-  { id: 'cap', x: 456, y: 257, r: 15, note: 'Telescope eyepiece capped in brass', forger: 'clockwright', spectrum: 'daylight' },
-  { id: 'star', x: 172, y: 72, r: 34, note: 'Lyre star shifted out of its constellation', forger: 'reflectionist', spectrum: 'uv' },
-  { id: 'ledger', x: 420, y: 346, r: 35, note: 'Star ledger shown closed, not open', forger: 'calligrapher', spectrum: 'daylight' },
-  { id: 'needle', x: 500, y: 357, r: 16, note: 'Compass needle swung 70° off north', forger: 'clockwright', spectrum: 'raking' },
-  { id: 'bob', x: 43, y: 141, r: 14, note: 'Regulator pendulum has lost its bob', forger: 'clockwright', spectrum: 'raking' },
-  { id: 'comet', x: 382, y: 91, r: 20, note: 'A comet streaks where none was charted', forger: 'reflectionist', spectrum: 'uv' },
-  { id: 'moonlet', x: 111, y: 212, r: 11, note: 'The teal world gained a second moon', forger: 'reflectionist', spectrum: 'daylight' },
-  { id: 'moth', x: 532, y: 316, r: 12, note: 'A moth flutters toward the candle', forger: 'botanist', spectrum: 'daylight' },
-  { id: 'owl', x: 78, y: 229, r: 16, note: 'A little owl perches on the celestial globe', forger: 'botanist', spectrum: 'daylight' },
+  { id: 'ring', x: 210, y: 243, r: 22, note: 'Saturnine planet given a second ring', forger: 'reflectionist', uv: true },
+  { id: 'glyph', x: 395, y: 151, r: 15, note: 'Taurus medallion painted upside down', forger: 'calligrapher' },
+  { id: 'tooth', x: 321, y: 336, r: 13, note: 'Brass drive gear is missing a tooth', forger: 'clockwright' },
+  { id: 'flame', x: 562, y: 298, r: 18, note: 'Desk candle burns without a flame', forger: 'reflectionist', uv: true },
+  { id: 'cap', x: 456, y: 257, r: 15, note: 'Telescope eyepiece capped in brass', forger: 'clockwright' },
+  { id: 'star', x: 172, y: 72, r: 34, note: 'Lyre star shifted out of its constellation', forger: 'reflectionist', uv: true },
+  { id: 'ledger', x: 420, y: 346, r: 35, note: 'Star ledger shown closed, not open', forger: 'calligrapher' },
+  { id: 'needle', x: 500, y: 357, r: 16, note: 'Compass needle swung 70° off north', forger: 'clockwright' },
+  { id: 'bob', x: 43, y: 141, r: 14, note: 'Regulator pendulum has lost its bob', forger: 'clockwright' },
+  { id: 'comet', x: 382, y: 91, r: 20, note: 'A comet streaks where none was charted', forger: 'reflectionist', uv: true },
+  { id: 'moonlet', x: 111, y: 212, r: 11, note: 'The teal world gained a second moon', forger: 'reflectionist' },
+  { id: 'moth', x: 532, y: 316, r: 12, note: 'A moth flutters toward the candle', forger: 'botanist' },
+  { id: 'owl', x: 78, y: 229, r: 16, note: 'A little owl perches on the celestial globe', forger: 'botanist' },
 ];
 
 const BRASS = '#c9a24a', GOLD = '#f0dc9a', WALNUT = '#5a3422', NIGHT = '#17204a';
@@ -30,6 +29,28 @@ export function draw(c, on) {
   orrery(c, on);
   telescope(c, on);
   desk(c, on);
+  dustMotes(c);
+}
+
+/** Dust motes adrift in the candle-rays, kept off every clue. */
+function dustMotes(c) {
+  const r = rng(523);
+  for (let i = 0; i < 46; i++) {
+    const t = r(), x = 570 - t * 330 + (r() - 0.5) * 70, y = 20 + t * 370, s = 0.6 + r() * 0.8;
+    if (clearOf(diffs, x, y, 10)) { glow(c, x, y, 4 * s + 2, '#ffe2a0', 0.4); fill(c, circ(x, y, s), '#fff4d0', 0.8); }
+  }
+}
+
+/** A barn owl roosting on the regulator's pediment. */
+function barnOwl(c) {
+  const buff = '#d9a860';
+  paint(c, ell(67, 27, 5.4, 7), buff, 1, 0.8);
+  paint(c, ell(67, 21, 5.6, 4.8), buff, 1, 0.6);
+  fill(c, ell(67, 21.4, 4.4, 3.8), '#fbf3e0');
+  ink(c, shape((k) => { k.moveTo(62.6, 20); k.quadraticCurveTo(64.8, 16.6, 67, 19.2); k.quadraticCurveTo(69.2, 16.6, 71.4, 20); }), 0.9, '#a06a30');
+  for (const x of [65.4, 68.6]) fill(c, circ(x, 21, 0.9), INK);
+  fill(c, poly(66.6, 22, 67.4, 22, 67, 23.6), '#c08a50');
+  ink(c, path(65.6, 33.6, 65.6, 35, 68.4, 33.6, 68.4, 35), 0.7, '#8a6420');
 }
 
 function dome(c, on) {
@@ -38,7 +59,13 @@ function dome(c, on) {
     ink(c, shape((k) => { k.moveTo(300, -30); k.quadraticCurveTo(300 + i * 75, 60, 300 + i * 62, 140); }), 1, BRASS, 0.3);
   }
   for (const y of [40, 92]) ink(c, shape((k) => { k.moveTo(0, y + 30); k.quadraticCurveTo(300, y - 30, 600, y + 30); }), 0.8, BRASS, 0.25);
-  // the Milky Way: a graded glaze of starlight dusted with stipple
+  // amber candle-rays beneath every instrument
+  c.globalCompositeOperation = 'screen';
+  for (const [x0, x1, a] of [[170, 250, 0.16], [290, 350, 0.11]]) {
+    fill(c, poly(550, 12, 600, 12, x1, H, x0, H), linear(c, 580, 12, 260, H, ['#ffc46a', '#ffc46a00']), a);
+  }
+  c.globalCompositeOperation = 'source-over';
+  // the Milky Way
   const band = ell(300, 84, 340, 34, -0.16);
   washGrad(c, band, linear(c, 0, 40, 0, 130, ['rgba(200,200,255,0)', 'rgba(214,206,250,0.5)', 'rgba(200,200,255,0)']), 0.5);
   stippleShadow(c, band, 77, 240, '#efe6c4', 0.4);
@@ -95,6 +122,7 @@ function regulator(c, on) {
   ink(c, path(43, 82, 43, on('bob') ? 150 : 134), 1.2, BRASS);
   if (!on('bob')) { fill(c, circ(43, 141, 8), radial(c, 40, 138, 1, 9, ['#fff0b0', BRASS, '#6b4c1a'])); ink(c, circ(43, 141, 8), 0.8); }
   ink(c, path(30, 84, 30, 154), 0.6, '#ffffff', 0.25);
+  barnOwl(c);
 }
 
 function globe(c, on) {
@@ -179,7 +207,6 @@ function desk(c, on) {
   hatch(c, rect(386, 370, 214, 40), 0, 3, 0.3);
   stippleShadow(c, rect(386, 370, 214, 10), 81, 160, '#1a0c06', 0.25);
   for (const x of [420, 520]) { ink(c, rect(x - 26, 378, 52, 22), 0.8, BRASS); fill(c, circ(x, 389, 2.5), BRASS); }
-  // star ledger
   if (on('ledger')) {
     paint(c, poly(392, 352, 444, 352, 448, 342, 398, 342), '#6a2a24', 1, 1);
     paint(c, rect(392, 352, 56, 5), '#efe2c0', 1, 0.6);
@@ -190,7 +217,6 @@ function desk(c, on) {
     for (let i = 0; i < 4; i++) { ink(c, path(395, 343 + i * 3, 415, 340 + i * 3), 0.5, INK, 0.6); ink(c, path(425, 340 + i * 3, 444, 343 + i * 3), 0.5, INK, 0.6); }
     sparkle(c, 433, 346, 2, '#7a5a20');
   }
-  // compass
   paint(c, ell(500, 357, 14, 6), '#a8822e', 1, 0.9);
   fill(c, ell(500, 356, 11, 4.4), '#f2e8cc');
   ink(c, ell(500, 356, 11, 4.4), 0.6);
@@ -202,7 +228,6 @@ function desk(c, on) {
     ink(c, path(532, 311, 532, 321), 1.6);
     ink(c, path(532, 311, 529, 307, 532, 311, 535, 307), 0.5);
   }
-  // candle
   paint(c, ell(562, 356, 14, 4), BRASS, 1, 0.9);
   paint(c, rect(556, 312, 12, 44), '#f3ead2', 1, 0.9);
   wash(c, rect(563, 314, 5, 40), '#c8b890', 0.5);

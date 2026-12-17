@@ -1,5 +1,4 @@
-// The case book: the 24 folios hung across four wings, the three inspection modes, and the
-// deterministic Daily Seed subset. Pure data — no DOM, no randomness.
+// The case book: 24 folios, inspection modes and the Daily Seed subset. Pure data.
 import { PLATES } from './plates/index.js';
 import { WINGS, buildFolioCatalog } from './forgers.js';
 
@@ -16,7 +15,7 @@ const PLATE_NAMES = [
 
 export const ROMAN = ['I', 'II', 'III', 'IV'];
 
-/** time: seconds on the clock (CURATOR uses each wing's own); seals: misses allowed; radius: hit leniency. */
+/** Clock seconds, misses allowed and hit leniency per mode (CURATOR uses each wing's clock). */
 export const MODES = {
   CURATOR: { time: 180, seals: 5, radius: 1.15 },
   FORENSIC: { time: 90, seals: 3, radius: 0.88 },
@@ -37,7 +36,7 @@ export const CASES = buildFolioCatalog(PLATES).map((folio, index) => ({
   seals: folio.seals,
 }));
 
-/** Seven diffs picked by a seeded shuffle, the same for every player on the same day. */
+/** Seven diffs by a seeded shuffle, the same for every player. */
 export function selectDailySeedSubset(gameCase, seed = 20261216) {
   let x = (seed ^ ((gameCase.index + 1) * 0x9e3779b9)) >>> 0;
   const pool = [...gameCase.diffs];

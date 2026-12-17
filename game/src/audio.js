@@ -1,4 +1,4 @@
-// Synthesised Web Audio cues (no files), silent until the player first interacts with the page.
+// Synthesised Web Audio cues, silent until the player first interacts.
 let audioContext = null;
 let muted = false;
 
@@ -25,7 +25,7 @@ function playTone(frequency, { endRatio = 1.5, peak = 0.12, length = 0.32, type 
     osc.start(start);
     osc.stop(start + length + 0.02);
   } catch {
-    // Audio is a garnish: a browser that refuses it still plays the game.
+    // Without audio the game still plays.
   }
 }
 
